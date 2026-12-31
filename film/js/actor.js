@@ -1,6 +1,5 @@
 // ตัวละครหนึ่งตัว: ผิวแบบอนิเมะ เส้นหมึก สเมียร์ ผมกับเสื้อพลิ้ว ปลอกข้อมือ สีหน้า เงาติดตา ออร่า
 import { THREE, V, clamp, lerp, ss, noise, D, geometry } from './core.js';
-import { IDX } from './rig.js';
 
 const SRGB = 'vec3 lin(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c));}';
 export const G = { // ค่ากลางของฉาก ใช้ร่วมกันทุกวัสดุ
@@ -101,7 +100,7 @@ export class Actor {
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler((v[4] ?? 0) * D, v[3] * D, (v[5] ?? 0) * D, 'YXZ')), c = V(0, .9, 0);
     return o.makeRotationFromQuaternion(q).setPosition(c.clone().applyQuaternion(q).multiplyScalar(-1).add(V(v[0], v[1] + .9, v[2])));
   }
-  evalAt(st, r) { this.rig.solve(st.pose, r, st.grow); return Actor.rootM(st.root); }
+  evalAt(st, r) { if (st.stick) { this.rig.solve(st, r, st.grow); return new THREE.Matrix4(); } this.rig.solve(st.pose, r, st.grow); return Actor.rootM(st.root); }
   bone(name, r = this.r, M = this.root, off = null) { const i = this.rig.ix[name], p = off ? V(...off).multiplyScalar(r.S[i]).applyQuaternion(r.Q[i]).add(r.X[i]) : r.X[i].clone(); return p.applyMatrix4(M); }
   /** ตำแหน่งกระดูกในเวลาอื่น */
   boneAt(state, name, off) { const M = this.evalAt(state, this.tmp); return this.bone(name, this.tmp, M, off); }
@@ -114,12 +113,11 @@ export class Actor {
   update(states, a, dt, o, cam) {
     const U = this.U, st = states(a); this.st = st;
     this.root = this.evalAt(st, this.r).clone(); Actor.skin(this.r, this.root, this.rig.head, U.B.value);
-    U.smear.value = o.smear ?? 0; if (U.smear.value > 0) { const q = states(a - dt); const M = this.evalAt({ ...q, root: q.root.map((v, i) => (i < 3 ? lerp(v, st.root[i], .8) : v)) }, this.rp); Actor.skin(this.rp, M, this.rig.head, U.Bp.value); }
+    U.smear.value = o.smear ?? 0; if (U.smear.value > 0) { const q = { ...states(a - dt) }, mv = st.pel.clone().sub(q.pel).multiplyScalar(.8); for (const k of ['pel', 'c', 'hl', 'hr', 'fl', 'fr']) q[k] = q[k].clone().add(mv); const M = this.evalAt(q, this.rp); Actor.skin(this.rp, M, this.rig.head, U.Bp.value); }
     // ผมกับเสื้อ: สปริงตามความเร่งของหัว คิดย้อนหลังทุกเฟรมจึงไม่ขึ้นกับลำดับการวาด
     const n = 34, h = 1 / 45, wind = o.wind ?? (() => V(.25, 0, .1)); let x = V(), v = V(), p0 = null, p1 = null; const hp = V(), f = V();
     for (let i = n; i >= 0; i--) {
-      const s = states(Math.max(o.t0 ?? 0, a - i * h)), R = s.root; // หัวโดยประมาณจากรากกับสะโพก เร็วกว่าคิดทั้งตัว
-      hp.set(s.pose[IDX.hips + 1] + Math.sin(s.pose[IDX.spine + 1] * D + s.pose[IDX.hips_r + 1] * D) * 0, 1.5 + s.pose[IDX.hips + 2], s.pose[IDX.hips] + Math.sin((s.pose[IDX.spine + 1] + s.pose[IDX.hips_r + 1]) * D) * .55).applyMatrix4(Actor.rootM(R));
+      const s = states(Math.max(o.t0 ?? 0, a - i * h)); hp.set(0, .16, .01).applyQuaternion(s.qh).add(s.c);
       if (p0) { f.copy(p0).sub(hp).multiplyScalar(1 / h * .62); const w = wind(a - i * h); f.x += w.x; f.y += w.y; f.z += w.z; f.clampLength(0, 6.5); const k = 190, c = 13; v.addScaledVector(f.multiplyScalar(.075).sub(x), k * h).multiplyScalar(Math.max(0, 1 - c * h)); x.addScaledVector(v, h); }
       p0 = (p0 ?? V()).copy(hp);
     }
@@ -166,6 +164,6 @@ export class Titan {
   put(st, k, pivot, at, colA, colB, op, diss = 0, turn = null) {
     const m = this.items[this.n++]; if (!m) return; const A = this.actor, r = A.tmp, M = A.evalAt(st, r), c = A.bone(pivot, r, M); if (turn && turn.isVector3) { const d = c.clone().sub(A.bone('lowerarm_' + pivot.slice(-1), r, M)).normalize(); turn = new THREE.Quaternion().setFromUnitVectors(d, turn.clone().normalize()); } // เล็งแขนไปตามเวกเตอร์
     const X = new THREE.Matrix4().makeTranslation(at.x, at.y, at.z); if (turn) X.multiply(new THREE.Matrix4().makeRotationFromQuaternion(turn)); X.scale(V(k, k, k)).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z)).multiply(M);
-    Actor.skin(r, X, A.rig.head, m.u.B.value); m.u.colA.value.set(...colA); m.u.colB.value.set(...colB); m.u.op.value = op; m.u.diss.value = diss; const s = pivot.slice(-1), e = A.bone('lowerarm_' + s, r, X); m.u.elb.value.copy(e); m.u.elen.value = Math.max(.01, e.distanceTo(A.bone('hand_' + s, r, X))); m.visible = op > .01;
+    Actor.skin(r, X, A.rig.head, m.u.B.value); m.u.colA.value.set(...colA); m.u.colB.value.set(...colB); m.u.op.value = op; m.u.diss.value = diss; const s = pivot.slice(-1), e = A.bone('lowerarm_' + s, r, X); m.u.elb.value.copy(e); m.u.elen.value = Math.max(.01, e.distanceTo(A.bone('hand_' + s, r, X))); m.visible = op > .01; m.ln = [e.clone(), A.bone('hand_' + s, r, X), k];
   }
 }

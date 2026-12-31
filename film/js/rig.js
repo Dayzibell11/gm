@@ -67,14 +67,16 @@ export class Rig {
   }
   /** grow = {กระดูก: สเกล} ขยายทั้งช่วง ใช้เน้นเปอร์สเปกทีฟ */
   solve(o, r, grow = null) {
-    const { Q: q, X: x, S: s } = r, v3 = (k, t = V()) => t.set(o[I[k] + 1], o[I[k] + 2], o[I[k]]), g = (k, i) => o[I[k] + i], ix = this.ix, ik = {}, loc = o.local;
+    // S = โครง stickman ในพิกัดโลก (ข้อต่อ -> กระดูกโดยตรง)  ไม่มี S = ท่าแบบช่องเดิม
+    const S = o.stick ? o : null, sj = S && ((k) => S[({ hand: 'h', foot: 'f', elbow: 'e', knee: 'k' })[k.slice(0, -2)] + k.slice(-1)]), SX = { twist_l: 0, twist_r: 1, clav_l: 2, clav_r: 4, ww_l: 6, ww_r: 7, open_l: 8, open_r: 9, grab: 10, wrist_l: 11, wrist_r: 14 };
+    const { Q: q, X: x, S: s } = r, v3 = (k, t = V()) => (S && k !== 'hips' ? t.copy(sj(k)) : t.set(o[I[k] + 1], o[I[k] + 2], o[I[k]])), g = S ? (k, i) => S.x[SX[k] + i] : (k, i) => o[I[k] + i], ix = this.ix, ik = {}, loc = !S && o.local;
     for (let i = 0; i < this.n; i++) {
       const n = this.names[i], p = this.par[i];
       s[i] = (p < 0 ? 1 : s[p]); if (grow?.[n]) s[i] *= grow[n];
-      if (p < 0) { euler(g('hips_r', 0), g('hips_r', 1), g('hips_r', 2), q[i]); x[i].copy(this.head[i]).add(v3('hips', va)); continue; }
+      if (p < 0) { if (S) { q[i].copy(S.qp); x[i].copy(S.pel); continue; } euler(g('hips_r', 0), g('hips_r', 1), g('hips_r', 2), q[i]); x[i].copy(this.head[i]).add(v3('hips', va)); continue; }
       x[i].copy(this.off[i]).multiplyScalar(s[p]).applyQuaternion(q[p]).add(x[p]);
-      if (n.startsWith('spine')) { q[i].copy(q[p]).multiply(euler(g('spine', 0) * .5, g('spine', 1) * .5, g('spine', 2) * .5, qc)); continue; }
-      if (n === 'neck_01' || n === 'head') { const w = n === 'head' ? .6 : .4; q[i].copy(q[p]).multiply(euler(g('head', 0) * w, g('head', 1) * w, g('head', 2) * w, qc)); continue; }
+      if (n.startsWith('spine')) { if (S) { q[i].copy(S.qp).slerp(S.qc, n === 'spine_01' ? .5 : 1); continue; } q[i].copy(q[p]).multiply(euler(g('spine', 0) * .5, g('spine', 1) * .5, g('spine', 2) * .5, qc)); continue; }
+      if (n === 'neck_01' || n === 'head') { if (S) { q[i].copy(S.qc).slerp(S.qh, n === 'head' ? 1 : .4); continue; } const w = n === 'head' ? .6 : .4; q[i].copy(q[p]).multiply(euler(g('head', 0) * w, g('head', 1) * w, g('head', 2) * w, qc)); continue; }
       const sd = n[n.length - 1];
       if (n.startsWith('clavicle')) { const sg = sd === 'l' ? 1 : -1; q[i].copy(q[p]).multiply(euler(-g('clav_' + sd, 0) * sg, 0, -g('clav_' + sd, 1) * sg, qc)); continue; }
       const arm = n.startsWith('upperarm');
@@ -82,7 +84,7 @@ export class Rig {
         const b = ix[(arm ? 'lowerarm_' : 'calf_') + sd], c = ix[(arm ? 'hand_' : 'foot_') + sd], pole0 = arm ? V(0, 0, -1) : V(0, 0, 1);
         const tgt = v3((arm ? 'hand_' : 'foot_') + sd), pole = v3((arm ? 'elbow_' : 'knee_') + sd).normalize();
         if (loc) { tgt.applyQuaternion(q[0]).add(x[0]); pole.applyQuaternion(q[0]); }
-        if (arm && sd === 'r' && o[I.grab] > 0 && ik.gl) tgt.lerp(ik.gl, o[I.grab]);
+        if (arm && sd === 'r' && g('grab', 0) > 0 && ik.gl) tgt.lerp(ik.gl, g('grab', 0));
         const r1 = this.off[b], r2 = this.off[c], l1 = r1.length() * s[i], l2 = r2.length() * s[i] * (grow?.[this.names[b]] ?? 1);
         const d = tgt.clone().sub(x[i]); const L = clamp(d.length(), Math.abs(l1 - l2) * 1.05, (l1 + l2) * .999); d.normalize();
         const ca = clamp((l1 * l1 + L * L - l2 * l2) / (2 * l1 * L), -1, 1), perp = pole.addScaledVector(d, -pole.dot(d)); if (perp.lengthSq() < 1e-8) perp.copy(Y0); perp.normalize();
@@ -94,8 +96,8 @@ export class Rig {
           const w = euler(g('wrist_' + sd, 0), g('wrist_' + sd, 1), g('wrist_' + sd, 2)), bs = this.fist[c].clone().slerp(this.open[c], g('open_' + sd, 0)); bs.slerp(w, clamp(g('ww_' + sd, 0)));
           ik[c] = Q().setFromAxisAngle(ax, tw).multiply(q2).multiply(bs);
           if (sd === 'l') { // จุดจับบนข้อมือซ้าย สำหรับท่าปลดปลอก
-            const wr = x[i].clone().add(d1).addScaledVector(d2, .86); ik.gl = wr.add(V(o[I.elbow_r + 0] * 0, .055, .035).applyQuaternion(Q())); }
-        } else { const e = euler(g('footr_' + sd, 0), g('footr_' + sd, 1), g('footr_' + sd, 2)); ik[b] = q2; ik[c] = loc ? q[0].clone().multiply(e) : e; }
+            const wr = x[i].clone().add(d1).addScaledVector(d2, .86); ik.gl = wr.add(V(0, .055, .035).applyQuaternion(S ? Q().setFromAxisAngle(Y0, S.root[3] * D) : Q())); }
+        } else if (S) { ik[b] = q2; ik[c] = S['q' + sd].clone(); } else { const e = euler(g('footr_' + sd, 0), g('footr_' + sd, 1), g('footr_' + sd, 2)); ik[b] = q2; ik[c] = loc ? q[0].clone().multiply(e) : e; }
         continue;
       }
       if (ik[i]) { q[i].copy(ik[i]); continue; }

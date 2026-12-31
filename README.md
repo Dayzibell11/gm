@@ -111,7 +111,17 @@ import ava_setup; ava_setup.run(force=True)
 
 ทุกเฟรมคำนวณจากเวลาโดยตรง จึงเรนเดอร์กี่เฟรมต่อวินาทีก็ได้และได้ภาพเดิมทุกครั้ง เปิดเซิร์ฟเวอร์ที่รากของ repo แล้วเข้า `film/index.html?play` เพื่อดูสดในเบราว์เซอร์
 
+ท่าต่อสู้ทำเป็นขั้น ๆ:
+
+1. **วาดโครง stickman** ท่าคีย์อยู่ใน `film/js/moves.js` (จังหวะง้าง ปะทะ เลยเป้า) และเรียงเป็นคิวในไฟล์ `act*.js`
+2. **ให้โครงขยับอย่างมีน้ำหนัก** `film/js/stick.js` ปักเท้ากับพื้น สั่งก้าวเมื่อตัวเลื่อนไกล เล็งมือเท้าให้ถึงเป้าตรงเฟรมปะทะ แล้วใส่แรงตามและแรงสะท้อน
+3. **ส่งข้อต่อเข้ากระดูกโมเดล** `Rig.solve` หมุนกระดูกให้ข้อต่อตรงกับโครง ภาพร่างกับโมเดลจึงเป็นท่าเดียวกันทุกเฟรม (`film/AVA_stickman.mp4` คือภาพร่างทั้งเรื่อง)
+
+เสียงเอฟเฟกต์เป็นไฟล์ CC0 จาก OpenGameArt รายชื่อผู้สร้างและลิงก์อยู่ใน `SourceArt/Audio/cc0/CREDITS.md` ส่วนดนตรีเป็นของโปรเจกต์เอง จังหวะกระแทกและฝีเท้าอ่านเวลาจากโครง stickman โดยตรง
+
 ```bash
+STICK=1 node Tools/film_render.js sheet out.jpg 480 4 'trade:*16'       # ภาพร่าง stickman ของช็อต
+node Tools/film_render.js strobe out.jpg 1900 'trade:0:2:8'             # ท่าเรียงจังหวะ มองข้าง
 python3 Tools/build_film.py                                   # แปลง GLB ใน SourceArt/Original เป็น film/assets
 node Tools/film_render.js sheet out.jpg 640 4 'titan:*8'      # ภาพรวมของช็อตเดียว ใช้ตรวจงาน
 for i in 0 1 2 3; do node Tools/film_render.js frames FRAMES 1920 60 $i/4 & done; wait
@@ -121,6 +131,7 @@ ffmpeg -framerate 60 -i FRAMES/%05d.jpg -i film.wav -c:v libx264 -crf 20 -pix_fm
 
 | ไฟล์ | หน้าที่ |
 | --- | --- |
+| `film/js/moves.js` `stick.js` | คลังท่าโครง stickman และตัวทำให้โครงเคลื่อนไหว |
 | `film/js/act1.js` `act2.js` `act3.js` | ท่า กล้อง และ VFX ของแต่ละช็อต แก้จังหวะหรือมุมกล้องที่นี่ |
 | `film/js/director.js` | เวลาช้าเร็ว หยุดภาพตอนกระแทก กล้องสั่น |
 | `film/js/actor.js` `rig.js` | ตัวละคร เส้นขอบ สเมียร์ แขนพลังยักษ์ ปลอกข้อมือที่เปิดได้ |

@@ -10,3 +10,4 @@
 *.woff2 binary
 *.bin binary
 web/vendor/** -diff
+*.ogg binary
