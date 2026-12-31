@@ -1,6 +1,6 @@
 # AVA: First Pulse
 
-เกม third-person action บน Unreal Engine 5 เล่นเป็น **ปกป้อง** กับ **มิน** นักเรียนทุนของ AVA ที่ต้องสอบภาคสนามต่อหน้าคนดูสองล้านคน 42 ปีหลังคลื่นปฐมภูมิ
+เกม third-person action เล่นเป็น **ปกป้อง** กับ **มิน** นักเรียนทุนของ AVA ที่ต้องสอบภาคสนามต่อหน้าคนดูสองล้านคน 42 ปีหลังคลื่นปฐมภูมิ
 
 ![ลานหน้า AVA](Docs/preview_campus.jpg)
 ![สนาม 07](Docs/preview_town.jpg)
@@ -8,9 +8,35 @@
 
 ภาพทั้งสามเรนเดอร์ใน Blender จากไฟล์ใน `SourceArt/` ไม่ใช่ภาพจากในเกม
 
+มีสองฉบับที่ใช้ตัวละคร ท่าทาง ฉาก บท และกติกาชุดเดียวกัน
+
+| ฉบับ | อยู่ที่ | สถานะ |
+|---|---|---|
+| **เว็บ** (three.js) | `web/` | เล่นได้ตั้งแต่ต้นจนจบ ทดสอบใน Chromium แล้ว |
+| **Unreal Engine 5** | ที่เหลือทั้ง repo | ยังไม่เคยคอมไพล์จริง |
+
+## ฉบับเว็บ
+
+ไม่ต้อง build และไม่ต้องติดตั้งอะไร แต่ต้องเปิดผ่านเว็บเซิร์ฟเวอร์ (ดับเบิลคลิก `index.html` ตรง ๆ ไม่ได้):
+
+```
+cd web
+python3 -m http.server 8000
+```
+
+แล้วเปิด `http://localhost:8000` วางโฟลเดอร์ `web/` บน GitHub Pages, Netlify หรือ itch.io ได้ทันทีเพราะทุก path เป็นแบบ relative
+
+- **คอมพิวเตอร์** ปุ่มตามตารางด้านล่าง ยกเว้นหลบใช้ `C` (หรือแตะ `Shift` ระหว่างสู้) และ `M` ปิดเสียง
+- **มือถือ** ลากครึ่งซ้ายเพื่อเดิน ลากครึ่งขวาเพื่อมอง ปุ่มท่าอยู่มุมขวาล่าง
+- เซฟเก็บในเบราว์เซอร์ของผู้เล่น เครื่องช้าเกมลดความละเอียดให้เอง หรือเลือกเองในเมนูพักเกม
+
+ค่าพลังของแต่ละท่าอยู่ที่ `ATTACKS` ใน `web/js/fighter.js` ลำดับเรื่องอยู่ใน `web/js/game.js` ถ้าแก้โมเดลหรือท่าทางใน `SourceArt/` ให้รัน `python Tools/build_web.py` เพื่อแปลงไฟล์ใน `web/assets/` ใหม่
+
+## ฉบับ Unreal Engine 5
+
 > **สถานะ:** โค้ด C++ และสคริปต์ import ยังไม่เคยคอมไพล์หรือรันใน Unreal จริง ตรวจได้แค่ไวยากรณ์กับ header จำลอง การ build ครั้งแรกอาจเจอ error ที่ต้องแก้
 
-## ติดตั้ง
+### ติดตั้ง
 
 ต้องมี Unreal Engine 5.6 ขึ้นไป และบน Windows ต้องมี Visual Studio 2022 พร้อม workload **Game development with C++**
 
@@ -83,4 +109,4 @@ import ava_setup; ava_setup.run(force=True)
 - **กด Play แล้วตัวละครไม่ขึ้น** — asset ยังไม่ถูก import ค้นคำว่า `[AVA]` ใน Output Log แล้วสั่ง import ใหม่
 - **ตัวละครหันผิดทางหรือขนาดผิด** — ดูค่า import FBX ใน `fbx_options` ของ `ava_setup.py`
 
-ฟอนต์ Kanit ใช้ภายใต้ SIL Open Font License (`Content/Fonts`) เสียงและเพลงสังเคราะห์จาก `Tools/build_audio.py`
+three.js r180 ใช้ภายใต้ MIT License (`web/vendor/LICENSE`) ฟอนต์ Kanit ใช้ภายใต้ SIL Open Font License (`Content/Fonts`) เสียงและเพลงสังเคราะห์จาก `Tools/build_audio.py`

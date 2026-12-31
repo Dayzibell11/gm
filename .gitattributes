@@ -4,3 +4,9 @@
 *.wav binary
 *.png binary
 *.ttf binary
+*.jpg binary
+*.webp binary
+*.mp3 binary
+*.woff2 binary
+*.bin binary
+web/vendor/** -diff

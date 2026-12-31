@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>AVA: First Pulse</title>
+<meta name="claude:search" content="เกมแอ็กชันสามมิติมุมมองบุคคลที่สาม เล่นเป็นปกป้องกับมิน นักเรียนโรงเรียน AVA ที่ต้องสอบภาคสนามต่อหน้าคนดูสองล้านคน มีลานโรงเรียน เมืองร้างจำลอง และศึกบอส KERBEROS เล่นได้ทั้งคอมพิวเตอร์ จอย และมือถือ">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17121f">
+<link rel="preload" href="assets/fonts/Kanit-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-device="keys">
+<canvas id="view" tabindex="-1" aria-label="ภาพเกม"></canvas>
+<div id="tint" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <section class="status">
+    <div class="mate"><b></b><i class="bar hp"><s></s></i></div>
+    <div class="me">
+      <h2></h2>
+      <i class="bar hp"><s></s></i>
+      <i class="bar stamina"><s></s></i>
+      <div class="gauge recoil"><span>Recoil</span><i class="bar"><s></s></i></div>
+      <div class="gauge charge"><span>แรงสะสม</span><i class="bar"><s></s></i></div>
+      <div class="gauge sync"><span>ซิงก์</span><i class="bar"><s></s></i></div>
+    </div>
+  </section>
+  <p class="objective"></p>
+  <section class="boss" hidden><b>KERBEROS</b><i class="bar"><s></s></i></section>
+  <section class="live">
+    <p class="air"><em>สด</em><span class="viewers"></span></p>
+    <dl><dt>ความเชื่อมั่น</dt><dd class="trust"></dd><dt>ทีมเวิร์ก</dt><dd class="team"></dd><dt>ค่าเสียหาย</dt><dd class="cost"></dd></dl>
+    <ol class="chat"></ol>
+  </section>
+  <div class="combo" hidden><b></b><span>ฮิต</span></div>
+  <ul class="skills">
+    <li data-s="skill1"><kbd>Q</kbd><span></span></li><li data-s="skill2"><kbd>R</kbd><span></span></li><li data-s="ult"><kbd>X</kbd><span></span></li>
+  </ul>
+  <div class="prompt" hidden><kbd>E</kbd><span></span><i><s></s></i></div>
+</div>
+<div id="space" aria-hidden="true"></div>
+<div id="banner" aria-live="polite"><b></b><span></span></div>
+<div id="toast" aria-live="polite"></div>
+
+<div id="touch" hidden>
+  <div class="ring"><div class="knob"></div></div>
+  <button data-a="pause" aria-label="พักเกม">II</button>
+  <button data-a="swap">สลับ</button>
+  <button data-a="lock">ล็อก</button>
+  <button data-a="use">ช่วย</button>
+  <button data-a="light" class="big">ตี</button>
+  <button data-a="heavy">หนัก</button>
+  <button data-a="dodge">หลบ</button>
+  <button data-a="jump">โดด</button>
+  <button data-a="block">การ์ด</button>
+  <button data-a="skill1">สกิล 1</button>
+  <button data-a="skill2">สกิล 2</button>
+  <button data-a="ult" class="ult">ไม้ตาย</button>
+</div>
+
+<div id="menu" hidden></div>
+<div id="fade"></div>
+<div id="boot">
+  <div class="logo"><b>AVA</b><span>First Pulse</span></div>
+  <p class="note">กำลังโหลดฉากและตัวละคร</p>
+  <i class="bar"><s></s></i>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
