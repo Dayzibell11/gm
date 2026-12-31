@@ -263,10 +263,20 @@ def fonts():
     import shutil; shutil.copy(os.path.join(ROOT, "Content", "Fonts", "Kanit-OFL.txt"), os.path.join(d, "Kanit-OFL.txt")); shutil.copy(os.path.join(ROOT, "Content", "AVAData", "story.json"), os.path.join(OUT, "story.json"))
 
 
-def manifest():
+def manifest(out=OUT):
     """ขนาดไฟล์จริงของทุกอย่างที่ต้องโหลดก่อนเข้าเกม ใช้ทำแถบโหลด"""
     skip = ("manifest.json",)
-    json.dump({f: os.path.getsize(os.path.join(OUT, f)) for f in sorted(os.listdir(OUT)) if os.path.isfile(os.path.join(OUT, f)) and f not in skip}, open(os.path.join(OUT, "manifest.json"), "w"), indent=1)
+    json.dump({f: os.path.getsize(os.path.join(out, f)) for f in sorted(os.listdir(out)) if os.path.isfile(os.path.join(out, f)) and f not in skip}, open(os.path.join(out, "manifest.json"), "w"), indent=1)
+
+
+def share():
+    """คัดลอก web/ ไป web-share/ โดยเก็บ .bin เป็น base64 สำหรับโฮสต์ที่ไม่ส่งไฟล์ binary"""
+    import base64, shutil
+    dst = os.path.join(ROOT, "web-share"); shutil.rmtree(dst, ignore_errors=True); shutil.copytree(os.path.join(ROOT, "web"), dst); a = os.path.join(dst, "assets")
+    for f in os.listdir(a):
+        if f.endswith(".bin"):
+            p = os.path.join(a, f); open(p[:-4] + ".txt", "wb").write(base64.b64encode(open(p, "rb").read())); os.remove(p)
+    manifest(a)
 
 
 if __name__ == "__main__":

@@ -42,8 +42,17 @@ export async function loadAll(onProgress) {
     return out.buffer;
   }
   const json = async (name) => JSON.parse(new TextDecoder().decode(await buffer(name)));
+  // บางโฮสต์ไม่ส่งไฟล์ .bin ให้คนนอก ฉบับแชร์จึงเก็บเป็นข้อความ base64 แทน (Tools/build_web.py share)
+  async function binary(name) {
+    if (sizes[name + '.bin']) return buffer(name + '.bin');
+    const text = new TextDecoder().decode(await buffer(name + '.txt'));
+    if (Uint8Array.fromBase64) return Uint8Array.fromBase64(text).buffer;
+    const s = atob(text), out = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+    return out.buffer;
+  }
   async function pack(name) {
-    const [meta, bin] = await Promise.all([json(name + '.json'), buffer(name + '.bin')]);
+    const [meta, bin] = await Promise.all([json(name + '.json'), binary(name)]);
     return { meta, view: ([at, n, type]) => new TYPES[type](bin, at, n) };
   }
   async function bitmap(name, type) {

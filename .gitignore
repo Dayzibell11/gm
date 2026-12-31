@@ -10,3 +10,4 @@ Build/
 .vscode/
 __pycache__/
 *.pyc
+web-share/
