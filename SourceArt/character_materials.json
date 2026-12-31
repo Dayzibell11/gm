@@ -1,0 +1,366 @@
+{
+ "Min": {
+  "Shirt": {
+   "base": "#f1f0f6",
+   "shade": "#bfbdcd",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Skin": {
+   "base": "#f9d4b0",
+   "shade": "#d49d80",
+   "ink": "#24140e",
+   "tex": ""
+  },
+  "Belt": {
+   "base": "#2a2a2b",
+   "shade": "#191919",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "ShoeLine": {
+   "base": "#141415",
+   "shade": "#0e0e0f",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Shorts": {
+   "base": "#2d323e",
+   "shade": "#1e212b",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "GlowCore": {
+   "base": "#c9f5ff",
+   "shade": "#c9f5ff",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "BrDark": {
+   "base": "#2b2b30",
+   "shade": "#1a1a1e",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "BrEdge": {
+   "base": "#696b73",
+   "shade": "#3d3f46",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Glow": {
+   "base": "#4cc4ff",
+   "shade": "#4cc4ff",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "BrLeather": {
+   "base": "#2f2b29",
+   "shade": "#1f1c1b",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "BrLight": {
+   "base": "#8c8f96",
+   "shade": "#5b5e66",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "BrLine": {
+   "base": "#131316",
+   "shade": "#0c0c0e",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "BrMetal": {
+   "base": "#46474d",
+   "shade": "#292a2f",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Buckle": {
+   "base": "#b9babd",
+   "shade": "#77787d",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Button": {
+   "base": "#fbfbfd",
+   "shade": "#c9c8d4",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Ear": {
+   "base": "#f9d4b0",
+   "shade": "#d49d80",
+   "ink": "#24140e",
+   "tex": "T_Min_Ear"
+  },
+  "SkinLine": {
+   "base": "#7a4531",
+   "shade": "#6a3c2c",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "SkinShade": {
+   "base": "#d49d80",
+   "shade": "#d49d80",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "SmileLine": {
+   "base": "#2c1008",
+   "shade": "#2c1008",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Hair": {
+   "base": "#6b4c3d",
+   "shade": "#4b3428",
+   "ink": "#24140e",
+   "tex": "T_Min_Hair"
+  },
+  "HairNape": {
+   "base": "#4c3529",
+   "shade": "#3a271e",
+   "ink": "#24140e",
+   "tex": ""
+  },
+  "Face": {
+   "base": "#f9d4b0",
+   "shade": "#d49d80",
+   "ink": "#24140e",
+   "tex": "T_Min_Face"
+  },
+  "Lace": {
+   "base": "#454547",
+   "shade": "#2b2b2c",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Nail": {
+   "base": "#fde4cf",
+   "shade": "#dfae93",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Neck": {
+   "base": "#f9d4b0",
+   "shade": "#d49d80",
+   "ink": "#24140e",
+   "tex": "T_Min_Neck"
+  },
+  "ShirtLine": {
+   "base": "#8f8d9b",
+   "shade": "#7c7a88",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Shoe": {
+   "base": "#343435",
+   "shade": "#212122",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "ShortsLine": {
+   "base": "#14161d",
+   "shade": "#121214",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Sock": {
+   "base": "#f2f2f4",
+   "shade": "#b9b9c6",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "SockLine": {
+   "base": "#b4b4c0",
+   "shade": "#9a9aa8",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Sole": {
+   "base": "#2b2b2c",
+   "shade": "#1b1b1c",
+   "ink": "#1a1416",
+   "tex": ""
+  }
+ },
+ "Pokpong": {
+  "Shirt": {
+   "base": "#f1f0f6",
+   "shade": "#bfbdcd",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Skin": {
+   "base": "#f4c79e",
+   "shade": "#ca8f71",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Belt": {
+   "base": "#2a2a2b",
+   "shade": "#191919",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "ShoeLine": {
+   "base": "#141415",
+   "shade": "#0e0e0f",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Shorts": {
+   "base": "#333335",
+   "shade": "#212126",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "GlowCore": {
+   "base": "#c9f5ff",
+   "shade": "#c9f5ff",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "BrDark": {
+   "base": "#2b2b30",
+   "shade": "#1a1a1e",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "BrEdge": {
+   "base": "#696b73",
+   "shade": "#3d3f46",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Glow": {
+   "base": "#4cc4ff",
+   "shade": "#4cc4ff",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "BrLeather": {
+   "base": "#2f2b29",
+   "shade": "#1f1c1b",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "BrLight": {
+   "base": "#8c8f96",
+   "shade": "#5b5e66",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "BrLine": {
+   "base": "#131316",
+   "shade": "#0c0c0e",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "BrMetal": {
+   "base": "#46474d",
+   "shade": "#292a2f",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Buckle": {
+   "base": "#b9babd",
+   "shade": "#77787d",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Button": {
+   "base": "#fbfbfd",
+   "shade": "#c9c8d4",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Ear": {
+   "base": "#f4c79e",
+   "shade": "#ca8f71",
+   "ink": "#1a1416",
+   "tex": "T_Pokpong_Ear"
+  },
+  "SkinLine": {
+   "base": "#7d4a37",
+   "shade": "#6a3c2c",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "SkinShade": {
+   "base": "#ca8f71",
+   "shade": "#ca8f71",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Hair": {
+   "base": "#343436",
+   "shade": "#212123",
+   "ink": "#1a1416",
+   "tex": "T_Pokpong_Hair"
+  },
+  "Face": {
+   "base": "#f4c79e",
+   "shade": "#ca8f71",
+   "ink": "#1a1416",
+   "tex": "T_Pokpong_Face"
+  },
+  "Lace": {
+   "base": "#454547",
+   "shade": "#2b2b2c",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Nail": {
+   "base": "#fbdcc2",
+   "shade": "#d9a285",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Neck": {
+   "base": "#f4c79e",
+   "shade": "#ca8f71",
+   "ink": "#1a1416",
+   "tex": "T_Pokpong_Neck"
+  },
+  "ShirtLine": {
+   "base": "#8f8d9b",
+   "shade": "#7c7a88",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Shoe": {
+   "base": "#343435",
+   "shade": "#212122",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "ShortsLine": {
+   "base": "#19191c",
+   "shade": "#121214",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Sock": {
+   "base": "#f2f2f4",
+   "shade": "#b9b9c6",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "SockLine": {
+   "base": "#b4b4c0",
+   "shade": "#9a9aa8",
+   "ink": "#1a1416",
+   "tex": ""
+  },
+  "Sole": {
+   "base": "#2b2b2c",
+   "shade": "#1b1b1c",
+   "ink": "#1a1416",
+   "tex": ""
+  }
+ }
+}

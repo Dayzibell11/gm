@@ -1,0 +1,62 @@
+{
+ "BotShell": {
+  "base": "#e9edf2",
+  "shade": "#a7b2c4",
+  "ink": "#0d0b10",
+  "tex": ""
+ },
+ "BotDark": {
+  "base": "#2b3038",
+  "shade": "#171a20",
+  "ink": "#0d0b10",
+  "tex": ""
+ },
+ "BotAccent": {
+  "base": "#ff8a1f",
+  "shade": "#c4560a",
+  "ink": "#0d0b10",
+  "tex": ""
+ },
+ "BotJoint": {
+  "base": "#5a6472",
+  "shade": "#39414d",
+  "ink": "#0d0b10",
+  "tex": ""
+ },
+ "BotGlow": {
+  "base": "#3fd0ff",
+  "shade": "#3fd0ff",
+  "ink": "#0d0b10",
+  "tex": ""
+ },
+ "KShell": {
+  "base": "#3a2231",
+  "shade": "#1f1019",
+  "ink": "#0d0b10",
+  "tex": ""
+ },
+ "KArmor": {
+  "base": "#8e1f2e",
+  "shade": "#560f1c",
+  "ink": "#0d0b10",
+  "tex": ""
+ },
+ "KDark": {
+  "base": "#17151b",
+  "shade": "#0b0a0e",
+  "ink": "#0d0b10",
+  "tex": ""
+ },
+ "KGlow": {
+  "base": "#ff3b2f",
+  "shade": "#ff3b2f",
+  "ink": "#0d0b10",
+  "tex": ""
+ },
+ "KBone": {
+  "base": "#d9cfc4",
+  "shade": "#9b8d85",
+  "ink": "#0d0b10",
+  "tex": ""
+ }
+}

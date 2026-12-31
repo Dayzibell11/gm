@@ -1,0 +1,660 @@
+{
+ "Idle": {
+  "loop": true,
+  "length": 3.2
+ },
+ "IdleBand": {
+  "loop": false,
+  "length": 2.9
+ },
+ "Walk": {
+  "speed": 123.3,
+  "loop": true,
+  "length": 1.0
+ },
+ "Run": {
+  "speed": 390.6,
+  "loop": true,
+  "length": 0.6
+ },
+ "Sprint": {
+  "speed": 709.2,
+  "loop": true,
+  "length": 0.4667
+ },
+ "Jump": {
+  "loop": false,
+  "length": 0.6
+ },
+ "Fall": {
+  "loop": true,
+  "length": 0.5
+ },
+ "Land": {
+  "loop": false,
+  "length": 0.4
+ },
+ "P_CombatIdle": {
+  "loop": true,
+  "length": 1.6
+ },
+ "P_CombatF": {
+  "speed": 124.1,
+  "loop": true,
+  "length": 0.6333
+ },
+ "P_CombatB": {
+  "speed": 124.1,
+  "loop": true,
+  "length": 0.6333
+ },
+ "P_CombatL": {
+  "speed": 93.1,
+  "loop": true,
+  "length": 0.6333
+ },
+ "P_CombatR": {
+  "speed": 93.1,
+  "loop": true,
+  "length": 0.6333
+ },
+ "M_CombatIdle": {
+  "loop": true,
+  "length": 1.6
+ },
+ "M_CombatF": {
+  "speed": 124.1,
+  "loop": true,
+  "length": 0.6333
+ },
+ "M_CombatB": {
+  "speed": 124.1,
+  "loop": true,
+  "length": 0.6333
+ },
+ "M_CombatL": {
+  "speed": 93.1,
+  "loop": true,
+  "length": 0.6333
+ },
+ "M_CombatR": {
+  "speed": 93.1,
+  "loop": true,
+  "length": 0.6333
+ },
+ "Block": {
+  "loop": true,
+  "length": 1.0
+ },
+ "BlockHit": {
+  "loop": false,
+  "length": 0.3
+ },
+ "Roll": {
+  "iframe": [
+   0.04,
+   0.46
+  ],
+  "combo": [
+   0.5,
+   0.7
+  ],
+  "move": {
+   "start": 0,
+   "end": 0.55,
+   "speed": 820
+  },
+  "loop": false,
+  "length": 0.7
+ },
+ "DodgeB": {
+  "iframe": [
+   0.03,
+   0.28
+  ],
+  "combo": [
+   0.34,
+   0.5
+  ],
+  "move": {
+   "start": 0.04,
+   "end": 0.3,
+   "speed": -760
+  },
+  "loop": false,
+  "length": 0.5
+ },
+ "DodgeL": {
+  "iframe": [
+   0.02,
+   0.26
+  ],
+  "combo": [
+   0.32,
+   0.46
+  ],
+  "move": {
+   "start": 0.03,
+   "end": 0.28,
+   "speed": 780,
+   "axis": "side"
+  },
+  "loop": false,
+  "length": 0.4333
+ },
+ "DodgeR": {
+  "iframe": [
+   0.02,
+   0.26
+  ],
+  "combo": [
+   0.32,
+   0.46
+  ],
+  "move": {
+   "start": 0.03,
+   "end": 0.28,
+   "speed": -780,
+   "axis": "side"
+  },
+  "loop": false,
+  "length": 0.4333
+ },
+ "P_Atk1": {
+  "hit": [
+   0.11,
+   0.21,
+   "hand_l",
+   34
+  ],
+  "combo": [
+   0.2,
+   0.46
+  ],
+  "move": {
+   "start": 0.06,
+   "end": 0.16,
+   "speed": 420
+  },
+  "loop": false,
+  "length": 0.4333
+ },
+ "P_Atk2": {
+  "hit": [
+   0.15,
+   0.27,
+   "hand_r",
+   38
+  ],
+  "combo": [
+   0.26,
+   0.54
+  ],
+  "move": {
+   "start": 0.1,
+   "end": 0.21,
+   "speed": 420
+  },
+  "loop": false,
+  "length": 0.5333
+ },
+ "P_Atk3": {
+  "hit": [
+   0.17,
+   0.3,
+   "hand_l",
+   40
+  ],
+  "combo": [
+   0.31,
+   0.6
+  ],
+  "move": {
+   "start": 0.1,
+   "end": 0.24,
+   "speed": 300
+  },
+  "launch": 1,
+  "loop": false,
+  "length": 0.6
+ },
+ "P_Atk4": {
+  "hit": [
+   0.22,
+   0.36,
+   "foot_r",
+   46
+  ],
+  "combo": [
+   0.5,
+   0.8
+  ],
+  "move": {
+   "start": 0.12,
+   "end": 0.28,
+   "speed": 380
+  },
+  "knock": 1,
+  "loop": false,
+  "length": 0.8
+ },
+ "P_Heavy": {
+  "hit": [
+   0.41,
+   0.54,
+   "hand_r",
+   55
+  ],
+  "combo": [
+   0.62,
+   0.95
+  ],
+  "move": {
+   "start": 0.3,
+   "end": 0.48,
+   "speed": 520
+  },
+  "knock": 1,
+  "loop": false,
+  "length": 0.9333
+ },
+ "P_Air": {
+  "hit": [
+   0.17,
+   0.34,
+   "hand_r",
+   50
+  ],
+  "combo": [
+   0.36,
+   0.52
+  ],
+  "loop": false,
+  "length": 0.5
+ },
+ "P_Skill1": {
+  "hit": [
+   0.24,
+   0.52,
+   "upperarm_l",
+   62
+  ],
+  "combo": [
+   0.56,
+   0.85
+  ],
+  "iframe": [
+   0.22,
+   0.4
+  ],
+  "move": {
+   "start": 0.2,
+   "end": 0.5,
+   "speed": 1400
+  },
+  "knock": 1,
+  "events": [
+   [
+    0.22,
+    "SkillStart"
+   ]
+  ],
+  "loop": false,
+  "length": 0.8333
+ },
+ "P_Skill2": {
+  "combo": [
+   0.8,
+   1.08
+  ],
+  "iframe": [
+   0.3,
+   0.6
+  ],
+  "events": [
+   [
+    0.43,
+    "Release"
+   ]
+  ],
+  "loop": false,
+  "length": 1.0667
+ },
+ "P_Ult": {
+  "iframe": [
+   0.0,
+   1.2
+  ],
+  "events": [
+   [
+    0.3,
+    "Charge"
+   ],
+   [
+    0.76,
+    "Release"
+   ]
+  ],
+  "loop": false,
+  "length": 1.5
+ },
+ "M_Atk1": {
+  "hit": [
+   0.11,
+   0.22,
+   "hand_r",
+   38
+  ],
+  "combo": [
+   0.2,
+   0.44
+  ],
+  "move": {
+   "start": 0.06,
+   "end": 0.16,
+   "speed": 380
+  },
+  "loop": false,
+  "length": 0.4333
+ },
+ "M_Atk2": {
+  "hit": [
+   0.15,
+   0.29,
+   "hand_r",
+   46
+  ],
+  "combo": [
+   0.28,
+   0.54
+  ],
+  "move": {
+   "start": 0.04,
+   "end": 0.24,
+   "speed": 320
+  },
+  "loop": false,
+  "length": 0.5333
+ },
+ "M_Atk3": {
+  "hit": [
+   0.19,
+   0.34,
+   "foot_l",
+   46
+  ],
+  "combo": [
+   0.4,
+   0.68
+  ],
+  "move": {
+   "start": 0.1,
+   "end": 0.25,
+   "speed": 420
+  },
+  "loop": false,
+  "length": 0.6667
+ },
+ "M_Atk4": {
+  "hit": [
+   0.22,
+   0.36,
+   "hand_r",
+   62
+  ],
+  "combo": [
+   0.48,
+   0.74
+  ],
+  "move": {
+   "start": 0.16,
+   "end": 0.28,
+   "speed": 460
+  },
+  "knock": 1,
+  "events": [
+   [
+    0.27,
+    "AirBurst"
+   ]
+  ],
+  "loop": false,
+  "length": 0.7333
+ },
+ "M_Heavy": {
+  "hit": [
+   0.32,
+   0.54,
+   "foot_r",
+   58
+  ],
+  "combo": [
+   0.6,
+   0.92
+  ],
+  "launch": 1,
+  "events": [
+   [
+    0.4,
+    "AirBurst"
+   ]
+  ],
+  "loop": false,
+  "length": 0.9
+ },
+ "M_Air": {
+  "hit": [
+   0.16,
+   0.34,
+   "foot_r",
+   50
+  ],
+  "combo": [
+   0.34,
+   0.52
+  ],
+  "loop": false,
+  "length": 0.5
+ },
+ "M_Skill1": {
+  "combo": [
+   0.24,
+   0.44
+  ],
+  "events": [
+   [
+    0.17,
+    "Shoot"
+   ]
+  ],
+  "loop": false,
+  "length": 0.4333
+ },
+ "M_Skill2": {
+  "combo": [
+   0.64,
+   0.92
+  ],
+  "iframe": [
+   0.2,
+   0.44
+  ],
+  "events": [
+   [
+    0.34,
+    "Release"
+   ]
+  ],
+  "loop": false,
+  "length": 0.9
+ },
+ "M_Ult": {
+  "iframe": [
+   0,
+   1.3
+  ],
+  "events": [
+   [
+    0.28,
+    "Charge"
+   ],
+   [
+    0.92,
+    "Release"
+   ]
+  ],
+  "loop": false,
+  "length": 1.6
+ },
+ "HitF": {
+  "loop": false,
+  "length": 0.4
+ },
+ "HitB": {
+  "loop": false,
+  "length": 0.4
+ },
+ "Knockdown": {
+  "loop": false,
+  "length": 0.9
+ },
+ "GetUp": {
+  "iframe": [
+   0,
+   0.8
+  ],
+  "loop": false,
+  "length": 0.8333
+ },
+ "KO": {
+  "loop": false,
+  "length": 1.6
+ },
+ "Overload": {
+  "loop": false,
+  "length": 1.9
+ },
+ "Exhausted": {
+  "loop": true,
+  "length": 1.0
+ },
+ "Rescue": {
+  "loop": true,
+  "length": 1.0
+ },
+ "Talk": {
+  "loop": true,
+  "length": 2.7
+ },
+ "Point": {
+  "loop": false,
+  "length": 1.6
+ },
+ "P_Victory": {
+  "loop": false,
+  "length": 2.6
+ },
+ "M_Victory": {
+  "loop": false,
+  "length": 2.6
+ },
+ "R_Idle": {
+  "loop": true,
+  "length": 2.0
+ },
+ "R_Walk": {
+  "speed": 103.2,
+  "loop": true,
+  "length": 0.9
+ },
+ "R_Swing": {
+  "hit": [
+   0.66,
+   0.82,
+   "hand_r",
+   60
+  ],
+  "combo": [
+   1.1,
+   1.4
+  ],
+  "move": {
+   "start": 0.58,
+   "end": 0.76,
+   "speed": 520
+  },
+  "events": [
+   [
+    0.1,
+    "Telegraph"
+   ]
+  ],
+  "loop": false,
+  "length": 1.4
+ },
+ "R_Smash": {
+  "hit": [
+   0.84,
+   0.96,
+   "hand_r",
+   85
+  ],
+  "combo": [
+   1.5,
+   1.8
+  ],
+  "knock": 1,
+  "events": [
+   [
+    0.1,
+    "Telegraph"
+   ],
+   [
+    0.9,
+    "Slam"
+   ]
+  ],
+  "loop": false,
+  "length": 1.8
+ },
+ "R_Charge": {
+  "hit": [
+   0.82,
+   1.34,
+   "spine_02",
+   90
+  ],
+  "combo": [
+   1.5,
+   1.8
+  ],
+  "move": {
+   "start": 0.8,
+   "end": 1.32,
+   "speed": 1500
+  },
+  "knock": 1,
+  "events": [
+   [
+    0.1,
+    "Telegraph"
+   ]
+  ],
+  "loop": false,
+  "length": 1.8
+ },
+ "R_Roar": {
+  "iframe": [
+   0,
+   1.7
+  ],
+  "events": [
+   [
+    0.55,
+    "Roar"
+   ]
+  ],
+  "loop": false,
+  "length": 1.7
+ }
+}
