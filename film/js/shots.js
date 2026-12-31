@@ -1,0 +1,8 @@
+// ลำดับหนังทั้งเรื่อง
+import { COL } from './director.js';
+import { act1 } from './act1.js';
+import { act2 } from './act2.js';
+import { act3 } from './act3.js';
+export const shots = () => [...act1(), ...act2(), ...act3()];
+/** หลุมบนพื้นที่ค้างจากช็อตก่อน */
+export const world = ({ fx, dir, S }) => { if (S.nomarks) return; for (const s of dir.shots) { if (s === S) { for (const m of s.marks ?? []) if (m.t < 0) fx.crater(m.p, 1, { ...m, glow: 0, c1: COL.pok.hot, c2: COL.pok.col }); break; } for (const m of s.marks ?? []) fx.crater(m.p, 1, { R: m.R, seed: m.seed, size: m.size ?? .55, glow: 0, c1: COL.pok.hot, c2: COL.pok.col }); } };

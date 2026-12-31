@@ -15,6 +15,8 @@
 | **เว็บ** (three.js) | `web/` | เล่นได้ตั้งแต่ต้นจนจบ ทดสอบใน Chromium แล้ว |
 | **Unreal Engine 5** | ที่เหลือทั้ง repo | ยังไม่เคยคอมไพล์จริง |
 
+นอกจากเกมยังมี [หนังสั้นฉากสู้](film/AVA_Pokpong_vs_Min.mp4) ปกป้อง vs มิน ราว 73 วินาที ต้นฉบับอยู่ใน `film/`
+
 ## ฉบับเว็บ
 
 ไม่ต้อง build และไม่ต้องติดตั้งอะไร แต่ต้องเปิดผ่านเว็บเซิร์ฟเวอร์ (ดับเบิลคลิก `index.html` ตรง ๆ ไม่ได้):
@@ -104,6 +106,25 @@ import ava_setup; ava_setup.run(force=True)
 โค้ดอยู่ใน `Source/AVA`: `Core` (ผู้กำกับเกม อินพุต เซฟ), `Combat` (คอมโบ hitbox แอนิเมชัน), `Characters`, `World`, `UI`
 
 เครื่องมือใน `Tools/` ใช้ Python กับ `pip install bpy numpy pillow` เมื่อสร้างไฟล์ใน `SourceArt/` ใหม่แล้วต้อง import ใหม่ใน editor
+
+## หนังสั้นฉากสู้ (`film/`)
+
+ทุกเฟรมคำนวณจากเวลาโดยตรง จึงเรนเดอร์กี่เฟรมต่อวินาทีก็ได้และได้ภาพเดิมทุกครั้ง เปิดเซิร์ฟเวอร์ที่รากของ repo แล้วเข้า `film/index.html?play` เพื่อดูสดในเบราว์เซอร์
+
+```bash
+python3 Tools/build_film.py                                   # แปลง GLB ใน SourceArt/Original เป็น film/assets
+node Tools/film_render.js sheet out.jpg 640 4 'titan:*8'      # ภาพรวมของช็อตเดียว ใช้ตรวจงาน
+for i in 0 1 2 3; do node Tools/film_render.js frames FRAMES 1920 60 $i/4 & done; wait
+node Tools/film_render.js info info.json && python3 Tools/build_film_audio.py info.json film.wav
+ffmpeg -framerate 60 -i FRAMES/%05d.jpg -i film.wav -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest film.mp4
+```
+
+| ไฟล์ | หน้าที่ |
+| --- | --- |
+| `film/js/act1.js` `act2.js` `act3.js` | ท่า กล้อง และ VFX ของแต่ละช็อต แก้จังหวะหรือมุมกล้องที่นี่ |
+| `film/js/director.js` | เวลาช้าเร็ว หยุดภาพตอนกระแทก กล้องสั่น |
+| `film/js/actor.js` `rig.js` | ตัวละคร เส้นขอบ สเมียร์ แขนพลังยักษ์ ปลอกข้อมือที่เปิดได้ |
+| `film/js/fx.js` `post.js` `stage.js` | เอฟเฟกต์ ภาพหลังเรนเดอร์ เมืองและท้องฟ้า |
 
 ## แก้ปัญหา
 
