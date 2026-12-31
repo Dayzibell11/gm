@@ -5,13 +5,13 @@ import { X as KEY, as, seq, gait, Mn, Pk } from './moves.js';
 import { M, P, POSE as Z, cam, run, drift, aura, seg, Qx, Qto } from './kit.js';
 import { dropped } from './act2.js';
 const m = COL.min, p = COL.pok, F = K('FP'), G = K('FM'), S0 = K('STAND');
-const dust = { cl: [.52, .46, .58], cd: [.20, .16, .28] }, dustC = { cl: [.78, .62, .50], cd: [.38, .27, .32] };
-const SW = { ...S0, foot_l: [.17, .11, .077], foot_r: [-.15, -.13, .077], footr_l: [10, 0, 0], footr_r: [-24, 0, 0] };
+export const dust = { cl: [.52, .46, .58], cd: [.20, .16, .28] }, dustC = { cl: [.78, .62, .50], cd: [.38, .27, .32] };
+export const SW = { ...S0, foot_l: [.17, .11, .077], foot_r: [-.15, -.13, .077], footr_l: [10, 0, 0], footr_r: [-24, 0, 0] };
 const BC1 = cam([[0, [45.4, .55, 1.35], [35, 6.4, .5], 92, 10], [.6, [45.5, .45, 1.30], [35, 6.2, .5], 98, 6], [1.6, [45.4, .36, 1.2], [35, 6.6, .5], 100, -8]]), BC2 = cam([[1.4, [36.0, .9, .8], [44, 2.0, 0], 66, 12], [2.5, [37.0, 1.0, .5], [44, 2.0, 0], 78, -10], [2.7, [32.8, .8, 1.2], [44, 3.0, 0], 84, 6, 'out'], [3.1, [31.8, .8, 1.5], [44, 3.2, 0], 78, 2]]);
-const NB = { l: { on: false }, r: { on: false } }, sky = (X, a = .7, b = .35) => { X.stage.U.tintA.value.set(...m.col).multiplyScalar(a); X.stage.U.tintB.value.set(...p.col).multiplyScalar(b); X.stage.U.eye.value = hash(Math.floor(X.v * 12) + X.S.start) > .82 ? 1 : 0; };
-const fm = (o = {}) => ({ face: 'xangry', band: NB, aura: .5, flut: .8, rim: m.col, ...o }), fp = (o = {}) => ({ face: 'xangry', band: NB, aura: .5, flut: .8, rim: p.col, ...o });
+export const NB = { l: { on: false }, r: { on: false } }, sky = (X, a = .7, b = .35) => { X.stage.U.tintA.value.set(...m.col).multiplyScalar(a); X.stage.U.tintB.value.set(...p.col).multiplyScalar(b); X.stage.U.eye.value = hash(Math.floor(X.v * 12) + X.S.start) > .82 ? 1 : 0; };
+export const fm = (o = {}) => ({ face: 'xangry', band: NB, aura: .5, flut: .8, rim: m.col, ...o }), fp = (o = {}) => ({ face: 'xangry', band: NB, aura: .5, flut: .8, rim: p.col, ...o });
 /** ระเบิดปะทะใหญ่สองสี */
-function boom(X, c, e, k = 1, seed = 1, sh = 1) {
+export function boom(X, c, e, k = 1, seed = 1, sh = 1) {
   const { fx } = X; if (e < 0 || e > 1) return; const u = rmp(0, .55, e); if (u < 1) { fx.spell('shell', c, (.3 + 3.6 * E.out(u)) * k, { c1: m.hot, c2: m.col, op: .5 * sh * (1 - u), age: u * .85, seed, p: [1.6, 2, 3, .06] }); fx.spell('shell', c, (.2 + 2.5 * E.out(u)) * k, { c1: p.hot, c2: p.col, op: .7 * sh * (1 - u), age: u * .7, seed: seed + 4, p: [2, 2, 2.4, .10] }); }
   for (let i = 0; i < 3; i++) { const w = rmp(i * .05, .45 + i * .06, e); if (w > 0 && w < 1) fx.spell('ring', c, [(.4 + 5 * E.out(w)) * k, .4 * k, (.4 + 5 * E.out(w)) * k], { c1: i % 2 ? m.hot : p.hot, c2: i % 2 ? m.col : p.col, op: (1 - w) * .9, age: w, seed: seed + i, p: [.5, .22, 0, 0], q: Qx(hsh(seed + i, -1.2, 1.2), i, hsh(seed + i * 3, -1.2, 1.2)) }); }
   for (let i = 0; i < 6; i++) { const s = seed * 9 + i + Math.floor(X.v * 15) * 3; if (e < .4 && hash(s) > .4) fx.bolt(c, c.clone().addScaledVector(dirOf(s), hsh(s, 1.2, 3.4) * k), { c: i % 2 ? m.hot : p.hot, w: .05 * k, seed: s, n: 7 }); }

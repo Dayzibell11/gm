@@ -13,7 +13,7 @@ export class Stage {
   constructor(renderer, env, level) {
     this.scene = new THREE.Scene(); this.dscene = new THREE.Scene(); this.fog = this.scene.fog = new THREE.FogExp2(0xffffff, .002);
     const U = this.U = { top: { value: C('#fff') }, mid: { value: C('#fff') }, low: { value: C('#fff') }, cl: { value: C('#fff') }, cd: { value: C('#fff') }, sunC: { value: C('#fff') }, sun: G.sun, time: G.time, vort: { value: 0 }, eye: { value: 0 }, hole: { value: 0 }, tintA: { value: V() }, tintB: { value: V() } };
-    this.mat = envMaterial({ top: U.top, low: U.low });
+    this.mat = envMaterial({ top: U.top, low: U.low }); this.newMat = () => envMaterial({ top: U.top, low: U.low }); this.env = env; this.props = {}; this.pn = {}; renderer.localClippingEnabled = true;
     this.sun = new THREE.DirectionalLight(0xffffff, 3); this.sun.castShadow = true; const c = this.sun.shadow.camera; c.left = c.bottom = -24; c.right = c.top = 24; c.near = 1; c.far = 160; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -.0005; this.sun.shadow.normalBias = .03;
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1); this.pl = [0, 1, 2].map(() => new THREE.PointLight(0xffffff, 0, 20, 1.2)); this.scene.add(this.sun, this.sun.target, this.hemi, ...this.pl);
     const geo = {}; const drop = (i) => (i.hp || /Crate|Barrier|TrashBin|TukTuk|Rubble/.test(i.m)) && Math.abs(i.p[0]) < 30 && Math.abs(i.p[2]) < 20;
@@ -33,6 +33,14 @@ export class Stage {
             q=q*mix(1.05,1.5,vort)+vec2(time*.010,0.); float f=fb(q), g=fb(q+sun.xz*.20); float cov=mix(.50,.36,vort); float m=smoothstep(cov,cov+.05,f)*smoothstep(.01,.12,y); if(hole>.001) m*=smoothstep(hole*3.4-.35,hole*3.4+.25,r+(f-.5)*.9);
             float k=f-g; vec3 cc=mix(cd,mix(cd,cl,.5),smoothstep(-.03,-.015,k)); cc=mix(cc,cl,smoothstep(.03,.045,k)); cc+=tintA*exp(-r*r*.7)*(.1+.45*f)+tintB*exp(-r*r*.12)*.12; cc+=vec3(.7,.8,1.)*eye*smoothstep(.5,.0,abs(f-.56)*5.)*.6; c=mix(c,cc,m*.94); if(vort>.01) c+=(tintA*.9+vec3(.1,.15,.25))*exp(-r*r*26.)*vort; }
           c=mix(c,low,smoothstep(.02,-.06,y)*.8); gl_FragColor=vec4(c,1.); }` })); this.sky.renderOrder = -10; this.sky.frustumCulled = false; this.scene.add(this.sky);
+  }
+  /** ของชิ้นใหญ่ที่ขยับได้ (รถ เสา ตู้) เขียนใหม่ทุกเฟรม  q หมุนรอบกึ่งกลางชิ้น  cut = ระนาบผ่าในพิกัดของชิ้น [nx,ny,nz,d] */
+  begin() { this.pn = {}; for (const l of Object.values(this.props)) for (const m of l) m.visible = false; }
+  prop(name, pos, q = null, s = 1, cut = null) {
+    const key = name + (cut ? '|' : ''), list = (this.props[key] ??= []), i = (this.pn[key] = (this.pn[key] ?? 0) + 1) - 1, B = this.env.meta.meshes['SM_' + name].box; let m = list[i];
+    if (!m) { const g = (this.pg ??= {})[name] ??= geometry(this.env, this.env.meta.meshes['SM_' + name]); let mat = this.mat; if (cut) { mat = this.newMat(); mat.clippingPlanes = [new THREE.Plane()]; mat.clipShadows = true; mat.side = THREE.DoubleSide; } m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.scene.add(m); list.push(m); }
+    const c = V((B[0][0] + B[1][0]) / 2, (B[0][1] + B[1][1]) / 2, (B[0][2] + B[1][2]) / 2), S = typeof s === 'number' ? V(s, s, s) : V(...s); q ? m.quaternion.copy(q) : m.quaternion.identity(); m.scale.copy(S); m.position.copy(pos).sub(c.multiply(S).applyQuaternion(m.quaternion)); m.visible = true; m.updateMatrixWorld();
+    if (cut) m.material.clippingPlanes[0].set(V(cut[0], cut[1], cut[2]), cut[3]).applyMatrix4(m.matrixWorld); return m;
   }
   mood(a, b, k) {
     const m = (n) => a[n].clone().lerp(b[n], k), U = this.U; for (const n of ['top', 'mid', 'low', 'cl', 'cd']) U[n].value.copy(m(n)); U.sunC.value.copy(m('sun')); U.vort.value = lerp(a.vort, b.vort, k);

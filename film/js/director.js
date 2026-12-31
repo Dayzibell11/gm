@@ -16,9 +16,12 @@ export class Shot {
   constructor(o) {
     Object.assign(this, { rates: [], hits: [], len: 1, ...o }); this.tracks = {};
     for (const n of ['min', 'pok']) if (o[n]) { const A = o[n]; if (Array.isArray(A.root[0])) A.root = A.root.map(([t, r, e]) => [t, [...r, 0, 0, 0].slice(0, 6), e]); this.tracks[n] = { A }; }
+    // place = [x, y, z, หัน] : เขียนท่าในพิกัดของช็อตเอง แล้ววางทั้งฉากไว้ตรงไหนก็ได้ (บนราง บนหลังคา)
+    const P = this.place; this.W = V; this.Wd = V; if (P) { const q = this.PQ = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), (P[3] ?? 0) * D), c0 = this.cam; this.W = (x = 0, y = 0, z = 0) => V(x, y, z).applyQuaternion(q).add(V(P[0], P[1], P[2])); this.Wd = (x, y, z) => V(x, y, z).applyQuaternion(q); this.cam = (a, X) => { const c = c0(a, X); return { ...c, p: this.W(c.p.x, c.p.y, c.p.z), l: this.W(c.l.x, c.l.y, c.l.z) }; }; }
     for (const n in this.tracks) this.tracks[n].stick = this.rigStick(n);
+    if (P) this.hits = this.hits.map((h) => ({ ...h, at: h.at && typeof h.at !== 'function' ? this.W(h.at.x, h.at.y, h.at.z) : h.at, dir: h.dir ? this.Wd(...h.dir).toArray() : h.dir }));
     // ตารางเวลา: วินาทีในหนัง -> เวลาในฉาก (รวมหยุดกระแทกกับสโลว์)
-    const dt = 1 / 480; this.map = [0]; let a = 0; while (a < this.len) { let r = 1; for (const [x, y, k] of this.rates) if (a >= x && a < y) r *= k; for (const h of this.hits) { const hold = h.hold ?? .09; if (a >= h.t && a < h.t + .012) r = Math.min(r, .012 / hold); } a += dt * r; this.map.push(a); } this.dur = (this.map.length - 1) * dt; this.dt = dt;
+    const dt = 1 / 480; this.map = [0]; let a = 0; while (a < this.len) { let r = 1; for (const [x, y, k] of this.rates) if (a >= x && a < y) r *= k; for (const h of this.hits) { const hold = h.hold ?? .09; if (a >= h.t && a < h.t + .012) r = Math.min(r, .012 / hold); } a += dt * r; this.map.push(a); } this.dur = (this.map.length - 1) * dt; if (this.whole) this.dur = Math.floor(this.dur * 60 + 1e-6) / 60; this.dt = dt;
   }
   action(v) { const i = clamp(v / this.dt, 0, this.map.length - 1), j = Math.floor(i); return lerp(this.map[j], this.map[Math.min(j + 1, this.map.length - 1)], i - j); }
   video(a) { let lo = 0, hi = this.map.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (this.map[m] < a) lo = m + 1; else hi = m; } return lo * this.dt; }
@@ -35,6 +38,7 @@ export class Shot {
       if (!T.stick.R) { const o = this.tracks[n === 'min' ? 'pok' : 'min']?.stick; T.stick.bake((k, t) => { if (!o) return null; const s = o.rough(t); return { head: () => V(0, .17, .05).applyQuaternion(s.qh).add(s.c), chest: () => V(0, -.16, .10).applyQuaternion(s.qc).add(s.c), gut: () => V(0, .10, .10).applyQuaternion(s.qp).add(s.pel), guard: () => s.hl.clone().add(s.hr).multiplyScalar(.5) }[k]?.() ?? s[k].clone(); }); }
       const s = T.stick.at(t), br = A.breath ?? .006, b = Math.sin(t * 3.4 + (n === 'min' ? 1 : 0)) * br; s.pel.y += b; s.c.y += b * 1.6; s.hl.y += b * 1.8; s.hr.y += b * 1.8;
       if (A.shake) { const k = (typeof A.shake === 'function' ? A.shake(t) : A.shake) * .012; [s.pel, s.hl, s.hr].forEach((p, i) => { p.x += noise(t * 31 + i * 9) * k; p.y += noise(t * 29 + i * 9 + 40) * k * .7; p.z += noise(t * 33 + i * 9 + 80) * k; }); }
+      if (this.PQ) { for (const k of ['pel', 'c', 'hl', 'hr', 'fl', 'fr']) { const w = s[k]; s[k] = this.W(w.x, w.y, w.z); } for (const k of ['el', 'er', 'kl', 'kr']) s[k].applyQuaternion(this.PQ); for (const k of ['qp', 'qc', 'qh', 'ql', 'qr']) s[k].premultiply(this.PQ); }
       s.grow = A.grow ? A.grow(t) : null; return s;
     });
   }
@@ -52,7 +56,7 @@ export class Director {
     O.seed.value = Math.floor(T * 24) % 97; O.bloom.value = .5; O.ctr.value.set(.5, .5); O.blur.value = 0; O.ca.value = .0008; O.lines.value = 0; O.lineIn.value = .35; O.lineC.value.set(1, 1, 1); O.flash.value.set(1, 1, 1, 0); O.imp.value = 0; O.vig.value = .35; O.fade.value = 0; O.sat.value = 1.06; O.dir.value.set(0, 0); O.bar.value = S.bar ?? 0; stage.U.hole.value = S.hole ?? 0; stage.U.eye.value = 0; stage.U.tintA.value.set(0, 0, 0); stage.U.tintB.value.set(0, 0, 0);
     const mk = typeof S.mood === 'function' ? S.mood(a) : [S.mood ?? 'dusk', S.mood ?? 'dusk', 0]; stage.mood(MOOD[mk[0]], MOOD[mk[1]], mk[2]);
     const st = {}; for (const n of ['min', 'pok']) if (S.tracks[n]) st[n] = S.state(n);
-    const X = { a, v, S, T, st, fx, V, dir: this, post: O, stage, titan, pos: (n, b, t = a, off) => actors[n].boneAt(st[n](Math.max(0, t)), b, off), lights: [], cam };
+    const X = { a, v, S, T, st, fx, V, dir: this, post: O, stage, titan, pos: (n, b, t = a, off) => actors[n].boneAt(st[n](Math.max(0, t)), b, off), lights: [], cam, W: S.W, Wd: S.Wd };
     // กล้อง
     const c = S.cam(a, X); cam.position.copy(c.p); cam.up.set(0, 1, 0); cam.lookAt(c.l); if (c.roll) cam.rotateZ(c.roll * D); let sh = c.shake ?? .012;
     for (const h of S.hits) { const vt = v - (h.v ??= S.video(h.t)); if (vt >= 0 && vt < .8) sh += (h.shake ?? .1) * Math.exp(-vt * 7); }
@@ -62,7 +66,7 @@ export class Director {
     // ตัวละคร
     const opt = S.opt ? S.opt(a, X) : {};
     for (const n of ['min', 'pok']) { const A = actors[n]; if (!st[n]) { A.group.visible = false; continue; } A.update(st[n], a, 1 / 26, { smear: .55, ...(S.act ?? {}), ...(opt[n] ?? {}) }, cam); }
-    fx.begin(); for (const t of Object.values(titan)) t.begin();
+    fx.begin(); stage.begin(); for (const t of Object.values(titan)) t.begin();
     if (this.world) this.world(X); if (S.fx) S.fx(X);
     for (const [n, b, t0, t1, w = .16, op = 1] of S.trails ?? []) { const L = .15; if (a < t0 || a > t1 + L) continue; const e = Math.min(a, t1), s0 = Math.max(t0, a - L), pts = []; if (e - s0 < .006) continue; const leg = b.startsWith('foot'), N = 14; for (let i = 0; i <= N; i++) { const t = lerp(e, s0, i / N), h = X.pos(n, b, t, leg ? [0, 0, .10] : [0, -.06, 0]), k = X.pos(n, (leg ? 'calf_' : 'lowerarm_') + b.slice(-1), t); const d = h.clone().sub(k).normalize(); pts.push({ a: h.clone().addScaledVector(d, -w * (leg ? 1.6 : 1)), b: h.clone().addScaledVector(d, w * .55) }); } let sp = pts[0].b.distanceTo(pts[N].b); fx.ribbon(pts, COL[n].hot, COL[n].col, op * ss(.12, .5, sp) * (1 - rmp(t1, t1 + L, a)), Math.floor(t0 * 50)); }
     // ชุดกระแทกอัตโนมัติ
@@ -84,7 +88,7 @@ export class Director {
     const hit = S.hits.find((h) => v >= (h.v ??= S.video(h.t)) && v - h.v < 1 / 12 && (h.k ?? 1) > .7), pr = (p) => { const q = p.clone().applyMatrix4(cam.matrixWorldInverse), z = -q.z; return z < .05 ? null : [W / 2 + q.x / z * f, H / 2 - q.y / z * f, f / z]; };
     g.fillStyle = hit ? '#ffe9b8' : '#f7f3ea'; g.fillRect(0, 0, W, H); const ln = (p, q, w, c) => { let A = p.clone().applyMatrix4(cam.matrixWorldInverse), B = q.clone().applyMatrix4(cam.matrixWorldInverse); if (A.z > -.05 && B.z > -.05) return; if (A.z > -.05) A.lerpVectors(B, A, (B.z + .05) / (B.z - A.z)); if (B.z > -.05) B.lerpVectors(A, B, (A.z + .05) / (A.z - B.z)); g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(W / 2 - A.x / A.z * f, H / 2 + A.y / A.z * f); g.lineTo(W / 2 - B.x / B.z * f, H / 2 + B.y / B.z * f); g.stroke(); };
     const cx = Math.round(cam.position.x), cz = Math.round(cam.position.z); for (let i = -40; i <= 40; i++) { const m = (k) => (k % 5 ? '#ddd5c4' : '#bfb49d'); ln(V(cx + i, 0, cz - 40), V(cx + i, 0, cz + 40), 1, m(cx + i)); ln(V(cx - 40, 0, cz + i), V(cx + 40, 0, cz + i), 1, m(cz + i)); }
-    this.fx.begin(); for (const t of Object.values(titan)) t.begin(); if (S.fx) S.fx(X); this.fx.end(); for (const t of Object.values(titan)) for (const m of t.items) if (m.visible && m.ln) { const [e, h, k] = m.ln, q = pr(h); ln(e, h, clamp((q?.[2] ?? 0) * .09 * k, 2, H * .3), 'rgba(232,89,12,.35)'); if (q) { g.fillStyle = 'rgba(232,89,12,.45)'; g.beginPath(); g.arc(q[0], q[1], clamp(q[2] * .11 * k, 2, H * .8), 0, 7); g.fill(); } }
+    this.fx.begin(); this.stage.begin(); for (const t of Object.values(titan)) t.begin(); if (S.fx) S.fx(X); this.fx.end(); for (const t of Object.values(titan)) for (const m of t.items) if (m.visible && m.ln) { const [e, h, k] = m.ln, q = pr(h); ln(e, h, clamp((q?.[2] ?? 0) * .09 * k, 2, H * .3), 'rgba(232,89,12,.35)'); if (q) { g.fillStyle = 'rgba(232,89,12,.45)'; g.beginPath(); g.arc(q[0], q[1], clamp(q[2] * .11 * k, 2, H * .8), 0, 7); g.fill(); } }
     for (const n of ['min', 'pok']) if (st[n]) { for (const [k, al] of [[.10, .10], [.067, .16], [.034, .24]]) sketch(g, W, H, cam, joints(actors[n], st[n](Math.max(0, a - k))), C[n], .045, al); }
     const L = ['min', 'pok'].filter((n) => st[n]).map((n) => [n, joints(actors[n], st[n](a))]).sort((p, q) => q[1].spine_02.distanceTo(cam.position) - p[1].spine_02.distanceTo(cam.position)); for (const [n, J] of L) { sketch(g, W, H, cam, J, C[n]); for (const s of 'lr') if (Math.min(J['foot_' + s].y) < .11) { const q = pr(J['toe_' + s].clone().setY(0)); if (q) { g.strokeStyle = 'rgba(40,40,40,.35)'; g.lineWidth = 2; g.beginPath(); g.ellipse(q[0], q[1], clamp(q[2] * .10, 2, 200), clamp(q[2] * .03, 1, 60), 0, 0, 7); g.stroke(); } } }
     for (const h of S.hits) { const e = v - h.v; if (e < 0 || e > .25) continue; const p = h.at ? (typeof h.at === 'function' ? h.at(X) : h.at) : X.pos(h.by, h.bone, h.t), q = pr(p); if (!q) continue; g.strokeStyle = '#222'; g.lineWidth = 3; for (let i = 0; i < 12; i++) { const an = i / 12 * TAU + hash(i), r = clamp(q[2] * .16 * (h.k ?? 1), 8, H * .5) * (1 + e * 5); g.beginPath(); g.moveTo(q[0] + Math.cos(an) * r * .6, q[1] + Math.sin(an) * r * .6); g.lineTo(q[0] + Math.cos(an) * r * (1.1 + hash(i + 3) * .7), q[1] + Math.sin(an) * r * (1.1 + hash(i + 3) * .7)); g.stroke(); } }
