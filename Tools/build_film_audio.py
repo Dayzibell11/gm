@@ -67,9 +67,10 @@ def punch(h, t, k, pan, g):
     cc(fx, t, 'slap' if who == 'min' else 'punch', .80 * g, pan, r * (1.06 if who == 'min' else 1.)); cc(fx, t + .004, 'body' if (foot or not guard) else 'bone', (.60 if foot else .42) * g, pan * .7, r * (.86 if foot else 1.))
     if k >= .65: cc(fx, t, 'punch' if who == 'min' else 'slap', .45 * g, -pan * .5, r * .9)
     if k >= .75: cc(fx, t, 'big', .75 * g * min(1.3, k), pan * .4, r * .95); cc(sub, t, 'sub_03', .42 * g * min(1.6, k), rate=1.05 / k ** .3, low=260, dur=.5)
+FULL = ('flash', 'chase', 'titan', 'runarm', 'barrage', 'launch', 'roof', 'tornado', 'buscatch', 'buscut', 'skyfall', 'wave', 'blink', 'duel', 'clap')
 # ── เอฟเฟกต์ตามคิวจากฉาก ──
 for h in sorted(I['hits'], key=lambda h: h['t']):
-    t = h['t']; n = h.get('s') or h.get('n'); k = h.get('k') or 1.; pn, ds = h.get('pan') or (float(rng.uniform(-.3, .3)), 4.); pan = float(np.clip(pn, -.8, .8)); g = (h.get('g') or 1.) * float(np.clip(1.12 - ds * .035, .6, 1.05)); w = h.get('c', 'pok'); s0 = next((q for q in reversed(I['info']) if t >= q[2] - 1e-3), I['info'][0])[1]; full = s0 in ('flash', 'chase', 'titan', 'runarm', 'barrage')
+    t = h['t']; n = h.get('s') or h.get('n'); k = h.get('k') or 1.; pn, ds = h.get('pan') or (float(rng.uniform(-.3, .3)), 4.); pan = float(np.clip(pn, -.8, .8)); g = (h.get('g') or 1.) * float(np.clip(1.12 - ds * .035, .6, 1.05)); w = h.get('c', 'pok'); s0 = next((q for q in reversed(I['info']) if t >= q[2] - 1e-3), I['info'][0])[1]; full = s0 in FULL
     if n is None: continue
     if n in ('heavy', 'body', 'light'):
         punch(h, t, k, pan, g * (1.25 if n == 'body' else 1.15 if n == 'light' else 1.))
@@ -79,6 +80,16 @@ for h in sorted(I['hits'], key=lambda h: h['t']):
     elif n == 'hit_light': j = rng.uniform(.8, 1.15); cc(fx, t, 'boom', .42, pan, j); cc(fx, t, 'punch', .60, pan, .85 * j); cc(sub, t, 'sub_03', .38, rate=1.1, low=240, dur=.3); cc(fx, t + .05, 'rock', .20, -pan, j)
     elif n == 'slam': cc(fx, t, 'big', 1.0, 0, .8); cc(fx, t, 'boom_01', .85 * min(1.25, k / 2), 0, .9); cc(fx, t, 'boom_04', .5, 0, .8); cc(sub, t, 'sub_01', 1.1, rate=1.1, dur=2.4, out=1.2); cc(fx, t, 'rock_01', .8, 0, .8); cc(fx, t + .25, 'rock_09', .45, .3, .9, lead=.3); debris(t, 18, 1.8, .42)
     elif n == 'burst': cc(sub, t, 'sub_01', 1.15, rate=.95, dur=3, out=1.6); cc(fx, t, 'boom_01', .85, 0, .8); cc(fx, t, 'boom_05', .55, 0, .75); cc(fx, t, 'far_02', .6, 0, 1., lead=.2); cc(fx, t + .02, 'jet_02' if w == 'min' else 'boom_02', .55, 0, .8); cc(fx, t, 'elec_05', .35, 0, .9); debris(t, 14, 1.6, .34, 4)
+    elif n == 'slam2': cc(fx, t, 'big', .9, pan * .4, .85); cc(fx, t, 'boom', .6, 0, .85); cc(fx, t, 'rock_01', .7, pan, .9); cc(fx, t + .02, 'rock_07', .5, -pan, .9); cc(sub, t, 'sub_01', .75, rate=1.3, dur=1.4, out=.8); debris(t, 14, 1.4, .36)
+    elif n == 'carhit': cc(fx, t, 'metal_08', .85, pan * .4, .75); cc(fx, t, 'big', .8, 0, .9); cc(fx, t + .01, 'metal_03', .45, .2, .7); cc(fx, t, 'boom_06', .55, 0, .9); cc(fx, t + .02, 'glass_04', .5, -.3, .9); cc(sub, t, 'sub_01', .7, rate=1.3, dur=1.4, out=.8); debris(t, 12, 1.0, .30, 9)
+    elif n == 'carcrash':
+        q = 1. if k >= 1.5 else .6; cc(fx, t, 'boom_01', .75 * q, pan * .4, 1.); cc(fx, t, 'metal_08', .75 * q, -.2, .6); cc(fx, t + .03, 'metal_02', .4 * q, .3, .6); cc(fx, t, 'rock_07', .5 * q, 0, .8); cc(sub, t, 'sub_01', .95 * q, rate=1.15, dur=2., out=1.2); cc(fx, t + .05, 'metal_05', .4 * q, .4, .7); debris(t, 20, 1.5, .36 * q, 16)
+        if k >= 2.1: put(fx, t + .05, fire(1.6), .30, pan * .4)
+    elif n == 'crash': cc(fx, t, 'metal_08', .45 * g, pan, rng.uniform(.6, .9)); cc(fx, t + .02, 'big', .4 * g, pan, .7); cc(fx, t + .06, 'glass', .3 * g, -pan, .9); cc(sub, t, 'sub_02', .4 * g, dur=.5); debris(t, 6, .9, .2, 3)
+    elif n == 'debris': cc(fx, t + .2, 'rock_09', .45 * g, pan, .95, lead=.6); debris(t, 14, 1.3, .32 * g)
+    elif n == 'jump': cc(fx, t, 'step', .5 * g, pan, .8); cc(fx, t + .04, 'swosh', .5 * g, pan, .8, lead=.1); cc(fx, t, 'boom_04', .25 * g, 0, 1.2)
+    elif n == 'step': cc(fx, t, 'step', .5 * g, pan, rng.uniform(.9, 1.1)); cc(fx, t, 'body', .18 * g, pan, 1.1, dur=.12)
+    elif n == 'final2': cc(sub, t, 'sub_01', 1.3, rate=.82, dur=3, out=1.6); cc(fx, t, 'boom_01', 1., 0, .7); cc(fx, t, 'boom_07', .55, 0, .7); cc(fx, t, 'far_02', .7, 0, .85, lead=.15); cc(fx, t, 'rock_01', .9, 0, .7); cc(fx, t + .3, 'rock_09', .6, .2, .85, lead=.4); debris(t, 28, 2.4, .42)
     elif n == 'final':
         big = s0 == 'dome'; cc(sub, t, 'sub_01', 1.35, rate=.72 if big else .9, dur=5 if big else 2.2, out=2 if big else 1.2); cc(fx, t, 'boom_01', 1.05, 0, .58 if big else .72); cc(fx, t, 'boom_07', .6, 0, .6); cc(fx, t, 'far_02', .75, 0, .75, lead=.15); cc(fx, t, 'blade_04', .22, 0, .5); cc(fx, t, 'elec_11', .30, 0, .7)
         if big: cc(fx, t + .5, 'far_01', .9, 0, .7); debris(t + .3, 34, 3.2, .42, 14); cc(fx, t + 1.0, 'rock_09', .6, -.3, .8, lead=1.); put(fx, t + .1, bed(['rumble_01'], 4.2, 1.2), .45)
@@ -109,29 +120,33 @@ def st(n): return shot[n][0]
 def en(n): return sum(shot[n])
 hit = lambda s, name: next(h['t'] for h in I['hits'] if h.get('s') == name and st(s) - .01 <= h['t'] <= en(s))
 # บรรยากาศ: ถนนในเมืองตอนต้นและตอนจบ พายุช่วงพลังเต็ม
-B0 = st('fullM') + .5; B1 = st('dome') + .4; road = bed(['amb_01'], L, 1.); u = np.arange(len(road)) / SR; put(fx, 0, road * np.interp(u, [0, st('dashM'), st('warnM'), B0, B0 + .3, B1 + 1.6, st('after'), L], [.20, .10, .13, .10, 0, 0, .15, .15]), 1.)
+B0 = st('fullM') + .5; B1 = st('dome') + .4; road = bed(['amb_01'], L, 1.); u = np.arange(len(road)) / SR; put(fx, 0, road * np.interp(u, [0, 1.5, st('open'), st('dashM'), st('warnM'), B0, B0 + .3, B1 + 1.6, st('after'), L], [.12, .34, .24, .10, .13, .10, 0, 0, .15, .17]), 1.)
 put(fx, 0, bed(['wind_01', 'wind_02'], en('eyeM') + .4), .20); put(fx, st('warnM'), bed(['wind_02', 'wind_01'], B0 - st('warnM')), .22)
 put(fx, B0, bed(['wind_03', 'wind_01', 'wind_02'], B1 - B0, .9), .24, -.3); put(fx, B0, bed(['wind_02', 'wind_03'], B1 - B0, 1.2), .20, .3); put(sub, B0, bed(['rumble_02'], B1 - B0, 1.1, 300), .16)
-for q, p_ in ((st('pillars') + .5, -.4), (st('flash') + 1.9, .5), (st('titan') + .3, -.5), (st('barrage') + .2, .4), (st('lastP') + .2, 0.)): cc(fx, q, 'far_02', .34, p_, rng.uniform(.9, 1.2), lead=.5)
-for q, d in ((st('fullM') + .7, 1.7), (st('fullP') + .7, 1.6), (st('chase'), 3.4), (st('lastM'), 1.4), (hit('final', 'final') + .1, 1.7)): put(fx, q, bed(['elec_02'], d, 1.), .12, rng.uniform(-.4, .4))
+for q, p_ in ((st('pillars') + .5, -.4), (st('flash') + 1.9, .5), (st('titan') + .3, -.5), (st('barrage') + .2, .4), (st('roof') + .2, -.4), (st('tornado') + 1.2, .4), (st('skyfall') + .1, -.2), (st('blink') + .1, .5), (st('clap') + .4, -.4), (st('breath') + .6, .3), (st('lastP') + .2, 0.)): cc(fx, q, 'far_02', .34, p_, rng.uniform(.9, 1.2), lead=.5)
+for q, d in ((st('fullM') + .7, 1.7), (st('fullP') + .7, 1.6), (st('chase'), 3.4), (st('tornado') + .6, 3.6), (st('duel') + 2.9, 1.9), (st('clap') + 1.2, 1.2), (st('lastM'), 1.4), (hit('final', 'final') + .1, 1.7)): put(fx, q, bed(['elec_02'], d, 1.), .12, rng.uniform(-.4, .4))
 cc(fx, st('dashM') + .24, 'jet_03', .55, 0, 1.); cc(fx, st('dashM') + .2, 'rock_01', .4); cc(fx, st('dashP') + .05, 'boom_04', .35, 0, 1.2); cc(fx, st('clash1') + .2, 'sweep', .4, -.4, 1.4, lead=.2); cc(fx, st('clash1') + .2, 'sweep', .4, .4, 1.2, lead=.2)
 put(fx, st('chase'), bed(['jet_01'], 3.6, 1.5), .22); cc(fx, st('barrage') + 2.4, 'jet_04', .4, 0, 1., lead=.8)
-riser(st('fullM') - .55, hit('fullM', 'burst'), .55); riser(st('fullP') - .1, hit('fullP', 'burst'), .5); riser(st('titan') + .1, hit('titan', 'slam'), .42); riser(st('lastM'), hit('final', 'final'), .5)
+put(fx, st('tornado') + .4, bed(['wind_01', 'wind_03', 'wind_02'], en('buscatch') - st('tornado') - 1.2, .75), .62); put(sub, st('tornado') + .5, bed(['rumble_01'], 4.6, 1.3, 260), .30)
+put(fx, st('skyfall'), bed(['wind_03', 'wind_01'], 6.1, 1.35), .60); put(fx, st('deck'), bed(['wind_02'], 5.4, 1.3), .26); put(fx, st('fallcar'), bed(['wind_04'], 1.0, 1.4), .35); put(sub, st('wave') + .5, bed(['rumble_02'], 1.9, 1.6, 320), .40)
+riser(st('tornado') - .1, hit('tornado', 'burst'), .4); riser(st('clap') + 1.2, hit('clap', 'burst'), .5); riser(st('duel') + 3.2, hit('duel', 'slam'), .4); riser(st('fullM') - .55, hit('fullM', 'burst'), .55); riser(st('fullP') - .1, hit('fullP', 'burst'), .5); riser(st('titan') + .1, hit('titan', 'slam'), .42); riser(st('lastM'), hit('final', 'final'), .5)
 # ── ดนตรี: บอสธีมช่วงสู้ เงียบตอนปลดปลอก แล้วกลับมาเร็วขึ้นช่วงพลังเต็ม ──
 def loop(x, d): return np.tile(x, int(np.ceil(d * SR / len(x))))[:int(d * SR)]
 B = load('bgm_boss'); town = load('bgm_town'); d0 = st('dashM') - .02
 def pad(root, d, g=1.): t = T(d); return fade(norm(sum(np.sin(2 * np.pi * root * m * t + .8 * np.sin(2 * np.pi * (.11 + .03 * i) * t) + i) / (1 + i * .55) for i, m in enumerate([1, 1.5, 2, 2.4, 3, 4.8]))) * g, 1.0, .5)
 put(mus, 0, pad(55, d0 + .3), .32)
-for i in range(int(d0 / .6667)): heart(i * .6667, .20 + .30 * i / (d0 / .6667)) 
+h0 = st('cross') + .4; nh = int((d0 - h0) / .6667)
+for i in range(nh): heart(d0 - (nh - i) * .6667, .16 + .34 * i / nh)
 put(mus, d0, fade(loop(B, st('warnM') - d0 + .4), .005, .5), .62)
 q0 = st('warnM'); q1 = hit('fullM', 'burst'); put(mus, q0, pad(49, q1 - q0, 1.), .42)
 t = q0 + .2; step = .95
 while t < q1 - .15: heart(t, .55); t += step; step = max(.42, step * .90) # หัวใจเต้นเร็วขึ้น
-F = pitch(B, 2 ** (2 / 12)); q2 = hit('final', 'final'); dF = q2 - q1; X = fade(loop(F, dF), .004, .03); put(mus, q1, X, .66); put(mus, q1, fade(loop(pitch(B, 2 ** (14 / 12)), dF), .01, .05) , .10)
+F = pitch(B, 2 ** (2 / 12)); q2 = hit('final', 'final'); dF = q2 - q1; X = fade(loop(F, dF), .004, .03); a_, b_ = int((st('breath') - q1) * SR), int((st('lastM') - q1) * SR); seg = lp(X[a_:b_], 420) * 1.25; w_ = np.minimum(1, np.minimum(np.arange(b_ - a_), np.arange(b_ - a_)[::-1]) / (.25 * SR)); X[a_:b_] = X[a_:b_] * (1 - w_) + seg * w_  # พักหายใจ: ดนตรีอยู่ไกล ๆ
+put(mus, q1, X, .66); put(mus, q1, fade(loop(pitch(B, 2 ** (14 / 12)), dF), .01, .05) , .10)
 # ปะทะสุดท้าย: เสียงถูกดูดหาย ก่อนโดมระเบิด
 q3 = hit('dome', 'final'); put(mus, q2 + .1, fade(np.sin(2 * np.pi * 3100 * T(q3 - q2)) * .5, .3, .06), .05); put(mus, q2 + .1, pad(41, q3 - q2 - .1), .34)
 riser(q2 + .6, q3 - .1, .45)
-qa = st('after') - .2; put(mus, qa, fade(pitch(town, .944)[:int((L - qa) * SR)], 1.6, 1.4), .42); put(mus, st('dome') + 1.5, pad(65.4, L - st('dome') - 1.5), .16)
+qa = st('after') - .2; put(mus, qa, fade(loop(pitch(town, .944), L - qa), 1.6, 2.2), .42); put(mus, st('dome') + 1.5, pad(65.4, L - st('dome') - 1.5), .16)
 # ── มิกซ์: ดนตรีหลบเมื่อกระแทก ห้องสะท้อน จำกัดยอด ──
 def reverb(x, d=1.5, g=.16):
     ir = np.stack([noise(d), noise(d)], 1) * np.exp(-4.2 * T(d))[:, None]; n = 1 << int(np.ceil(np.log2(len(x) + len(ir)))); y = np.stack([np.fft.irfft(np.fft.rfft(x[:, c], n) * np.fft.rfft(ir[:, c], n), n)[:len(x)] for c in (0, 1)], 1); return y / np.sqrt((ir ** 2).sum()) * 2 * g
