@@ -81,16 +81,8 @@ class Mesh:
         o = bpy.data.objects.new("t", cu); bpy.context.collection.objects.link(o)
         bpy.context.view_layer.update()
         me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-        k = len(self.bm.verts); self.bm.from_mesh(me); self.bm.verts.ensure_lookup_table()
-        v = self.bm.verts[k:]; self._fin(v, m, self.T(c, rot)); bpy.data.objects.remove(o)
-
-    def add(self, other, loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1)):
-        """รวม Mesh อื่นเข้ามา"""
-        me = bpy.data.meshes.new("tmp"); other.bm.to_mesh(me); k, kf = len(self.bm.verts), len(self.bm.faces)
-        self.bm.from_mesh(me); self.bm.verts.ensure_lookup_table(); self.bm.faces.ensure_lookup_table()
-        remap = [self.mi(m) for m in other.mats]
-        for f in self.bm.faces[kf:]: f.material_index = remap[f.material_index]
-        bmesh.ops.transform(self.bm, matrix=self.T(loc, rot, scale), verts=self.bm.verts[k:])
+        old = set(self.bm.verts); self.bm.from_mesh(me)  # ลำดับ vert ใน BMesh ไม่การันตี ต้องเทียบเซ็ต
+        v = [x for x in self.bm.verts if x not in old]; self._fin(v, m, self.T(c, rot)); bpy.data.objects.remove(o)
 
     def build(self, scale=100.0, fix=True):
         if fix: bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)

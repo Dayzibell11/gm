@@ -52,7 +52,7 @@ def thai_roof(m, cx, cy, z, w, d, h, roof="RoofRed", trim="Gold", tiers=2):
 def MainBuilding(m):
     m.box((0, 0, .4), (64, 20, .8), "Concrete"); m.box((0, 0, 8.4), (24, 15, 15.2), "White")
     for s in (-1, 1):
-        m.box((s * 21.5, 1, 6.4), (19, 13, 11.2), "White"); windows(m, s * 21.5 - 9, s * 21.5 + 9, 1.4, 11.6, -5.5, 9, 3)
+        m.box((s * 21.5, 1, 6.4), (19, 13, 11.2), "White"); windows(m, s * 24 - 6.8, s * 24 + 6.8, 1.4, 11.6, -5.5, 7, 3)
         m.box((s * 21.5, 1, 12.25), (20, 14, .5), "Navy"); m.box((s * 31.2, 1, 6.4), (.6, 13.6, 11.6), "Navy")
         for i in range(3): m.box((s * 21.5, -5.75, 4.55 + i * 3.4), (18.6, .7, .18), "Gold" if i == 2 else "Concrete")
         for i in range(6): m.box((s * 21.5 - 7 + i * 2.8, 2, 13), (1.8, 6, .1), "GlassDark", (12, 0, 0))
@@ -65,7 +65,7 @@ def MainBuilding(m):
     m.box((0, -7.8, 2.2), (6, .3, 3.4), "GlassDark"); m.box((0, -8, 2.2), (.12, .1, 3.4), "Gold")
     for i in range(4): m.box((0, -13.4 - i * .42, .7 - i * .2), (20 - i * .3, .5, .2 + 0 * i), "Concrete")
     thai_roof(m, 0, 0, 16, 27, 19, 6.6)
-    for s in (-1, 1): m.box((s * 14.3, 0, 9), (4.8, 11, 16.6), "SkyWall"); windows(m, s * 14.3 - 2, s * 14.3 + 2, 2, 16, -5.5, 2, 5, "GlassDark")
+    for s in (-1, 1): m.box((s * 14.3, -.6, 9), (4.8, 11, 16.6), "SkyWall"); windows(m, s * 14.3 - 2, s * 14.3 + 2, 2, 16, -6.1, 2, 5)
     m.cyl((0, -8.05, 13.6), 1.75, .3, "Navy", (90, 0, 0), 28); m.cyl((0, -8.2, 13.6), 1.5, .2, "Gold", (90, 0, 0), 28); m.text("AVA", (0, -8.34, 13.62), 1.15, "White", depth=.05)
     m.text("ARAYA VANGUARD ACADEMY", (0, -13.2, 5.15), .95, "Gold", depth=.08)
 
@@ -337,6 +337,19 @@ def PlazaTile(m):
     for s in (-1, 1): m.box((s * 4.96, 0, .006), (.08, 10, .014), "Gold")
 
 
+@mesh
+def Skyline(m):
+    r = random.Random(3)
+    for i in range(64):
+        a = i / 64 * 2 * math.pi + r.uniform(-.03, .03); d = r.uniform(120, 175); w, dp, h = r.uniform(10, 22), r.uniform(10, 20), r.uniform(16, 78) * (1.25 if i % 7 == 0 else .8)
+        x, y = math.cos(a) * d, math.sin(a) * d; deg = math.degrees(a) + 90; wall = r.choice(["White", "SkyWall", "Concrete", "Cream", "ConcreteDark", "Mint"])
+        m.box((x, y, h / 2), (w, dp, h), wall, (0, 0, deg))
+        for k in range(int(h // 5)):
+            if k % 2 == 0 or i % 3 == 0: m.box((x, y, 4 + k * 5), (w + .3, dp + .3, 2), "Glass" if i % 2 else "GlassDark", (0, 0, deg))
+        if i % 4 == 0: m.box((x, y, h + 2), (w * .5, dp * .5, 4), "Navy" if i % 8 else "Gold", (0, 0, deg))
+        if i % 7 == 0: m.cyl((x, y, h + 9), .5, 14, "Metal", n=6, r2=.1)
+
+
 # =========================================================================== สเตเดียม
 RAD = 26
 @mesh
@@ -417,9 +430,10 @@ def layout():
     def put(z, name, x, y, yaw=0, h=0, s=1, **k): Z[z].append(dict(mesh="SM_" + name, p=[x, y, h], yaw=yaw, s=s if isinstance(s, (list, tuple)) else [s, s, s], **k))
     prop = dict(Car=(140, 45000), TukTuk=(90, 28000), Vending=(60, 12000), FoodKiosk=(45, 9000), TableSet=(20, 2500), Crate=(25, 800), TrashBin=(20, 1200), Bench=(40, 4000), TrafficLight=(60, 22000), Planter=(60, 3500), Barrier=(90, 2000), Lamp=(60, 15000))
     def d(z, name, x, y, yaw=0, **k): hp, c = prop[name]; put(z, name, x, y, yaw, hp=hp, cost=c, **k)
+    for z in ("campus", "town"): put(z, "Skyline", 0, 0, h=-1)
     # ---- โรงเรียน: ตึกหลักอยู่ทิศ +y หันหน้ามาทาง -y
     c = "campus"
-    put(c, "GroundGrass", 0, 0, h=-.03, s=[150, 130, 1])
+    put(c, "GroundGrass", 0, 0, h=-.03, s=[390, 390, 1])
     for i in range(-3, 4):
         for j in range(-3, 3): put(c, "PlazaTile", i * 10, j * 10, h=.0)
     put(c, "MainBuilding", 0, 38); put(c, "GearLab", -46, 8, 90); put(c, "Dorm", 46, 10, -90); put(c, "TrainingGate", 0, -33, 180); put(c, "Monument", 0, 4); put(c, "BigScreen", 24, 20, -35); put(c, "BigScreen", -24, 20, 35); put(c, "FlagPole", -13, 19)
@@ -434,7 +448,7 @@ def layout():
     d(c, "FoodKiosk", 28.5, -6, -90); d(c, "FoodKiosk", 29, -18, -80); d(c, "Vending", -31, -10, 90); d(c, "Vending", -31, -8.6, 90); d(c, "TrashBin", -30.5, -5.5, 90)
     for i in range(5): d(c, "Crate", -33 + (i % 3) * 1.2, 2 + (i // 3) * 1.2 - i * .1, i * 13)
     # ---- เมืองร้าง: ถนนตัดกันเป็นกากบาท
-    t = "town"; put(t, "Ground", 0, 0, h=-.12, s=[170, 170, 1]); put(t, "CrossTile", 0, 0)
+    t = "town"; put(t, "Ground", 0, 0, h=-.12, s=[390, 390, 1]); put(t, "CrossTile", 0, 0)
     for k in range(1, 4):
         for a in (0, 90, 180, 270): r = math.radians(a); put(t, "StreetTile", -math.sin(r) * k * 20, math.cos(r) * k * 20, a)
     kinds = ["ShophouseA", "ShophouseRuinA", "ShophouseB", "ShophouseC", "ShophouseRuinB", "ShophouseD"]; n = 0
@@ -445,9 +459,9 @@ def layout():
                 lx, ly = s * 14.6, 15.5 + i * 5.02
                 if i == 4 and s == 1: n += 1; continue  # ซอยตัด
                 if a == 90 and s == 1 and i in (0, 1): 
-                    if i == 0: lx2, ly2 = s * 14.6, 18; put(t, "Convenience", lx2 * math.cos(r) - ly2 * math.sin(r), lx2 * math.sin(r) + ly2 * math.cos(r), a + 90 * s * 1)
+                    if i == 0: lx2, ly2 = s * 14.6, 18; put(t, "Convenience", lx2 * math.cos(r) - ly2 * math.sin(r), lx2 * math.sin(r) + ly2 * math.cos(r), a - 90 * s)
                     continue
-                put(t, kinds[(n * 5 + i * 7 + a // 90) % 6], lx * math.cos(r) - ly * math.sin(r), lx * math.sin(r) + ly * math.cos(r), a - 90 * s * 1 + (0)); n += 1
+                put(t, kinds[(i * 5 + i * i + (3 if s > 0 else 0) + a // 45) % 6], lx * math.cos(r) - ly * math.sin(r), lx * math.sin(r) + ly * math.cos(r), a - 90 * s * 1 + (0)); n += 1
     for y in (-50, -30, 30, 50): put(t, "Skytrain", 0, y)
     for x in (-10.8, 10.8): 
         for y in (12.5, 27.5, 42.5, -27.5, -42.5, -57.5): put(t, "PowerPole", x * .69, y, 0) if x < 0 else d(t, "Lamp", x * .66, y + 6, -90)

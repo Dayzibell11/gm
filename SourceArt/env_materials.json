@@ -1,0 +1,266 @@
+{
+ "Concrete": {
+  "color": "#c9ccd1",
+  "rough": 0.9,
+  "metal": 0,
+  "glow": 0
+ },
+ "ConcreteDark": {
+  "color": "#8b9099",
+  "rough": 0.9,
+  "metal": 0,
+  "glow": 0
+ },
+ "White": {
+  "color": "#f3f4f6",
+  "rough": 0.7,
+  "metal": 0,
+  "glow": 0
+ },
+ "Cream": {
+  "color": "#ecdcbc",
+  "rough": 0.85,
+  "metal": 0,
+  "glow": 0
+ },
+ "Peach": {
+  "color": "#e8b48e",
+  "rough": 0.85,
+  "metal": 0,
+  "glow": 0
+ },
+ "Mint": {
+  "color": "#a8d2c0",
+  "rough": 0.85,
+  "metal": 0,
+  "glow": 0
+ },
+ "SkyWall": {
+  "color": "#9dc0dc",
+  "rough": 0.85,
+  "metal": 0,
+  "glow": 0
+ },
+ "PinkWall": {
+  "color": "#e2a9ae",
+  "rough": 0.85,
+  "metal": 0,
+  "glow": 0
+ },
+ "Glass": {
+  "color": "#5fa3c7",
+  "rough": 0.12,
+  "metal": 0.6,
+  "glow": 0
+ },
+ "GlassDark": {
+  "color": "#27465a",
+  "rough": 0.15,
+  "metal": 0.6,
+  "glow": 0
+ },
+ "Gold": {
+  "color": "#e2ab3c",
+  "rough": 0.35,
+  "metal": 0.8,
+  "glow": 0
+ },
+ "RoofRed": {
+  "color": "#b5482f",
+  "rough": 0.8,
+  "metal": 0,
+  "glow": 0
+ },
+ "RoofGreen": {
+  "color": "#3f7f5a",
+  "rough": 0.8,
+  "metal": 0,
+  "glow": 0
+ },
+ "Navy": {
+  "color": "#1f2f52",
+  "rough": 0.7,
+  "metal": 0,
+  "glow": 0
+ },
+ "Metal": {
+  "color": "#9aa3ad",
+  "rough": 0.4,
+  "metal": 0.8,
+  "glow": 0
+ },
+ "MetalDark": {
+  "color": "#3c434c",
+  "rough": 0.5,
+  "metal": 0.7,
+  "glow": 0
+ },
+ "Rust": {
+  "color": "#8a5236",
+  "rough": 0.9,
+  "metal": 0.2,
+  "glow": 0
+ },
+ "Asphalt": {
+  "color": "#4b4f57",
+  "rough": 0.95,
+  "metal": 0,
+  "glow": 0
+ },
+ "Sidewalk": {
+  "color": "#b3b5b7",
+  "rough": 0.95,
+  "metal": 0,
+  "glow": 0
+ },
+ "PaintWhite": {
+  "color": "#eceff2",
+  "rough": 0.8,
+  "metal": 0,
+  "glow": 0
+ },
+ "PaintYellow": {
+  "color": "#f0bc34",
+  "rough": 0.8,
+  "metal": 0,
+  "glow": 0
+ },
+ "Grass": {
+  "color": "#7fb35a",
+  "rough": 1,
+  "metal": 0,
+  "glow": 0
+ },
+ "Leaf": {
+  "color": "#4f9a4d",
+  "rough": 1,
+  "metal": 0,
+  "glow": 0
+ },
+ "LeafLight": {
+  "color": "#83bd58",
+  "rough": 1,
+  "metal": 0,
+  "glow": 0
+ },
+ "Trunk": {
+  "color": "#7a5a42",
+  "rough": 1,
+  "metal": 0,
+  "glow": 0
+ },
+ "Wood": {
+  "color": "#a87a4e",
+  "rough": 0.85,
+  "metal": 0,
+  "glow": 0
+ },
+ "Soil": {
+  "color": "#6b5140",
+  "rough": 1,
+  "metal": 0,
+  "glow": 0
+ },
+ "Red": {
+  "color": "#d23f3a",
+  "rough": 0.5,
+  "metal": 0,
+  "glow": 0
+ },
+ "Blue": {
+  "color": "#2f6fc4",
+  "rough": 0.5,
+  "metal": 0,
+  "glow": 0
+ },
+ "Green": {
+  "color": "#2f9d6a",
+  "rough": 0.5,
+  "metal": 0,
+  "glow": 0
+ },
+ "Orange": {
+  "color": "#f08a2b",
+  "rough": 0.55,
+  "metal": 0,
+  "glow": 0
+ },
+ "Pink": {
+  "color": "#ec6f9e",
+  "rough": 0.5,
+  "metal": 0,
+  "glow": 0
+ },
+ "Black": {
+  "color": "#1b1d22",
+  "rough": 0.6,
+  "metal": 0,
+  "glow": 0
+ },
+ "Rubber": {
+  "color": "#24262b",
+  "rough": 0.95,
+  "metal": 0,
+  "glow": 0
+ },
+ "CrowdA": {
+  "color": "#f2f2f5",
+  "rough": 0.9,
+  "metal": 0,
+  "glow": 0
+ },
+ "CrowdB": {
+  "color": "#e57b5a",
+  "rough": 0.9,
+  "metal": 0,
+  "glow": 0
+ },
+ "CrowdC": {
+  "color": "#5a86d6",
+  "rough": 0.9,
+  "metal": 0,
+  "glow": 0
+ },
+ "Skin": {
+  "color": "#e9b993",
+  "rough": 0.9,
+  "metal": 0,
+  "glow": 0
+ },
+ "NeonCyan": {
+  "color": "#3fd0ff",
+  "rough": 0.4,
+  "metal": 0,
+  "glow": 5
+ },
+ "NeonOrange": {
+  "color": "#ff8a1f",
+  "rough": 0.4,
+  "metal": 0,
+  "glow": 5
+ },
+ "NeonPink": {
+  "color": "#ff4f9a",
+  "rough": 0.4,
+  "metal": 0,
+  "glow": 4
+ },
+ "LampWarm": {
+  "color": "#ffe2ad",
+  "rough": 0.4,
+  "metal": 0,
+  "glow": 4
+ },
+ "Screen": {
+  "color": "#2f7fd0",
+  "rough": 0.3,
+  "metal": 0,
+  "glow": 2
+ },
+ "NeonRed": {
+  "color": "#ff3b2f",
+  "rough": 0.4,
+  "metal": 0,
+  "glow": 5
+ }
+}
