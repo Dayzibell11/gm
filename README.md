@@ -121,6 +121,7 @@ import ava_setup; ava_setup.run(force=True)
 
 ```bash
 STICK=1 node Tools/film_render.js sheet out.jpg 480 4 'trade:*16'       # ภาพร่าง stickman ของช็อต
+BONES=1 node Tools/film_render.js sheet out.jpg 640 4 'trade:*16'       # โมเดลจริงมีกระดูก stickman ทับ
 node Tools/film_render.js strobe out.jpg 1900 'trade:0:2:8'             # ท่าเรียงจังหวะ มองข้าง
 python3 Tools/build_film.py                                   # แปลง GLB ใน SourceArt/Original เป็น film/assets
 node Tools/film_render.js sheet out.jpg 640 4 'titan:*8'      # ภาพรวมของช็อตเดียว ใช้ตรวจงาน
