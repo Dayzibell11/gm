@@ -1,0 +1,20 @@
+﻿#pragma once
+
+#include "NativeGameplayTags.h"
+
+/** สถานะทั้งหมดของตัวละครเก็บเป็น Gameplay Tag แทน bool */
+namespace AVATags
+{
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Attacking);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Dodging);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Blocking);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Reacting);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Rescuing);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Busy);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(ComboWindow);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Invincible);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Downed);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Overloaded);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Dead);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Suppressed);
+}
