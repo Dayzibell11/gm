@@ -106,6 +106,7 @@ for h in sorted(I['hits'], key=lambda h: h['t']):
         if n == 'whoosh2': cc(fx, t + .08, 'sweep', .30 * g, -pan, rng.uniform(1.1, 1.4), lead=.16)
     elif n == 'shoot': cc(fx, t, 'jet_03', .5, pan, 1.5); cc(fx, t, 'swosh', .5, pan, 1.3, lead=.1); cc(fx, t, 'blade_01', .10, pan, 1.3)
     elif n == 'charge': cc(fx, t + .5, 'elec_06', .28 * g, -.2, 1.1, lead=.5, dur=.7); cc(fx, t + .55, 'elec_04', .55 * g, .2, 1.2, lead=.55, dur=.5); cc(fx, t + .1, 'elec_01', .25 * g, 0, 1.)
+    elif n == 'lock': cc(fx, t, 'lock_02', .8, pan * .5, 1.2); cc(fx, t + .01, 'metal_01', .3, 0, 1.5); cc(fx, t + .05, 'elec_08', .25, 0, 1.2)
     elif n == 'band_alarm': [cc(fx, t + i * .13, 'beep_02', .75 * g, pan, 1.25) for i in range(3)]
     elif n == 'land': cc(fx, t, 'body', .55 * g, pan, .9); cc(fx, t, 'step', .5 * g, pan, .85); cc(sub, t, 'sub_02', .32 * g, dur=.4)
 # ฝีเท้าและรอยไถลจากโครง stickman (เวลาที่เท้าแตะพื้นจริง)
@@ -129,7 +130,7 @@ cc(fx, st('dashM') + .24, 'jet_03', .55, 0, 1.); cc(fx, st('dashM') + .2, 'rock_
 put(fx, st('chase'), bed(['jet_01'], 3.6, 1.5), .22); cc(fx, st('barrage') + 2.4, 'jet_04', .4, 0, 1., lead=.8)
 put(fx, st('tornado') + .4, bed(['wind_01', 'wind_03', 'wind_02'], en('buscatch') - st('tornado') - 1.2, .75), .62); put(sub, st('tornado') + .5, bed(['rumble_01'], 4.6, 1.3, 260), .30)
 put(fx, st('skyfall'), bed(['wind_03', 'wind_01'], 6.1, 1.35), .60); put(fx, st('deck'), bed(['wind_02'], 5.4, 1.3), .26); put(fx, st('fallcar'), bed(['wind_04'], 1.0, 1.4), .35); put(sub, st('wave') + .5, bed(['rumble_02'], 1.9, 1.6, 320), .40)
-riser(st('tornado') - .1, hit('tornado', 'burst'), .4); riser(st('clap') + 1.2, hit('clap', 'burst'), .5); riser(st('duel') + 3.2, hit('duel', 'slam'), .4); riser(st('fullM') - .55, hit('fullM', 'burst'), .55); riser(st('fullP') - .1, hit('fullP', 'burst'), .5); riser(st('titan') + .1, hit('titan', 'slam'), .42); riser(st('lastM'), hit('final', 'final'), .5)
+riser(st('tornado') - .1, hit('tornado', 'burst'), .4); riser(st('clap') + 1.2, hit('clap', 'burst'), .5); riser(st('duel') + 3.2, hit('duel', 'slam'), .4); riser(st('openM') + .05, hit('openM', 'unlock'), .4); riser(st('lockP') + .5, hit('openP', 'unlock'), .45); riser(st('fullM') - .55, hit('fullM', 'burst'), .55); riser(st('fullP') - .1, hit('fullP', 'burst'), .5); riser(st('titan') + .1, hit('titan', 'slam'), .42); riser(st('lastM'), hit('final', 'final'), .5)
 # ── ดนตรี: บอสธีมช่วงสู้ เงียบตอนปลดปลอก แล้วกลับมาเร็วขึ้นช่วงพลังเต็ม ──
 def loop(x, d): return np.tile(x, int(np.ceil(d * SR / len(x))))[:int(d * SR)]
 B = load('bgm_boss'); town = load('bgm_town'); d0 = st('dashM') - .02

@@ -22,7 +22,7 @@ export class Shot {
     for (const n in this.tracks) this.tracks[n].stick = this.rigStick(n);
     if (P) this.hits = this.hits.map((h) => ({ ...h, at: h.at && typeof h.at !== 'function' ? this.W(h.at.x, h.at.y, h.at.z) : h.at, dir: h.dir ? this.Wd(...h.dir).toArray() : h.dir }));
     // ตารางเวลา: วินาทีในหนัง -> เวลาในฉาก (รวมหยุดกระแทกกับสโลว์)
-    const dt = 1 / 480; this.map = [0]; let a = 0; while (a < this.len) { let r = 1; for (const [x, y, k] of this.rates) if (a >= x && a < y) r *= k; for (const h of this.hits) { const hold = h.hold ?? .09; if (a >= h.t && a < h.t + .012) r = Math.min(r, .012 / hold); } a += dt * r; this.map.push(a); } this.dur = (this.map.length - 1) * dt; if (this.whole) this.dur = Math.floor(this.dur * 60 + 1e-6) / 60; this.dt = dt;
+    const dt = 1 / 480; this.map = [0]; let a = 0; while (a < this.len) { let r = 1; for (const [x, y, k] of this.rates) if (a >= x && a < y) r *= k; for (const h of this.hits) { const hold = h.hold ?? .09; if (a >= h.t && a < h.t + .012) r = Math.min(r, .012 / hold); } a += dt * r; this.map.push(a); } this.dur = (this.map.length - 1) * dt; if (this.whole) this.dur = Math.floor(this.dur * 60 + 1e-6) / 60; this.dur += (this.pad ?? 0) * dt; this.dt = dt;
   }
   action(v) { const i = clamp(v / this.dt, 0, this.map.length - 1), j = Math.floor(i); return lerp(this.map[j], this.map[Math.min(j + 1, this.map.length - 1)], i - j); }
   video(a) { let lo = 0, hi = this.map.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (this.map[m] < a) lo = m + 1; else hi = m; } return lo * this.dt; }
