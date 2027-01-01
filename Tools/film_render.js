@@ -30,7 +30,7 @@ S.save(o,quality=88)`, d, A[0], A[2]]); fs.rmSync(d, { recursive: true });
   }
   if (cmd === 'frames') {
     const fps = +A[2], [w, tot] = A[3].split('/').map(Number), a = +(A[4] ?? 0), z = Math.min(I.len, +(A[5] ?? 1e9)); fs.mkdirSync(A[0], { recursive: true });
-    for (let f = Math.ceil(a * fps - 1e-6); f / fps < z - 1e-6; f++) { if (Math.floor(f / 4) % tot !== w) continue; const o = `${A[0]}/${String(f).padStart(5, '0')}.jpg`; if (fs.existsSync(o)) continue; fs.writeFileSync(o + '.t', Buffer.from(await p.evaluate(([t, s, w]) => (s === 'bones' ? film.bones(t, .95) : s ? film.stick(t, w, .92) : film.shot(t, 'image/jpeg', .97)), [f / fps + 1e-4, STICK, W]), 'base64')); fs.renameSync(o + '.t', o); }
+    for (let f = Math.ceil(a * fps - 1e-6); f / fps < z - 1e-6; f++) { if (Math.floor(f / 4) % tot !== w) continue; const o = `${A[0]}/${String(f).padStart(5, '0')}.jpg`; if (fs.existsSync(o)) continue; fs.writeFileSync(o + '.t', Buffer.from(await p.evaluate(([t, s, w]) => (s === 'bones' ? film.bones(t, .95) : s ? film.stick(t, w, .92) : film.shot(t, 'image/jpeg', .97)), [f / fps + 5e-4, STICK, W]), 'base64')); fs.renameSync(o + '.t', o); }
   }
   console.log(errs.size ? [...errs].slice(0, 6).join('\n') : 'ไม่มี error'); await b.close(); srv.close(); process.exit(0);
 })();

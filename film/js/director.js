@@ -12,6 +12,7 @@ export const K = (clip, i, o = {}) => { const b = clip === 'STAND' ? POSES.stand
 /** ทั้งคลิปเลื่อนไปเริ่มที่ t0 เร็ว sp เท่า */
 export const C = (clip, t0, sp = 1, from = 0, to = 99) => POSES.clips[clip].slice(from, to + 1).map(([t, p], i, a) => [t0 + (t - a[0][0]) / sp, { open: OPEN(clip), ...p }]);
 
+const q0 = new THREE.Quaternion(), AX = V(1, 0, 0);
 export class Shot {
   constructor(o) {
     Object.assign(this, { rates: [], hits: [], len: 1, ...o }); this.tracks = {};
@@ -31,12 +32,12 @@ export class Shot {
     const face = Math.sin(root(0)[3] * D) >= 0 ? 1 : -1, react = [], strikes = (this.trails ?? []).filter((x) => x[0] === n).map((x) => [x[3] - .02, x[1]]);
     for (const h of this.hits) { if (h.by === n && h.bone) strikes.push([h.t, h.bone]); if (h.on === n || h.on === 'both') react.push({ t: h.t, dir: h.push ?? [-face, .12, 0], k: (h.rk ?? 1) * Math.min(2.2, h.k ?? 1), part: h.part, spin: h.spin }); else if (h.by === n) react.push({ t: h.t, dir: [-face, 0, 0], k: .22 * (h.k ?? 1), part: 'body' }); }
     const aim = (A.aim ?? []).map(([t, limb, at, off = [0, 0, 0], o = {}]) => { strikes.push([t, limb]); return { t, limb, ...o, to: Array.isArray(at) ? V(...at) : (other) => { const p = other(at, t); return p && p.add(V(...off)); } }; });
-    return new StickTrack(A.pose, root, { len: this.len, slide: A.slide, free: A.free, nolock: A.nolock, nofloor: A.nofloor, loose: A.loose ?? 1, lead: A.lead ?? 1, thr: A.thr, aim, react, strikes });
+    return new StickTrack(A.pose, root, { len: this.len, slide: A.slide, free: A.free, nolock: A.nolock, nofloor: A.nofloor, loose: A.loose ?? 1, lead: A.lead ?? 1, thr: A.thr, life: A.life, plant: A.plant, deep: this.deep, seed: n === 'min' ? 0 : 1, aim, react, strikes });
   }
   state(n) {
     const T = this.tracks[n], A = T.A; return (this['s_' + n] ??= (t) => {
       if (!T.stick.R) { const o = this.tracks[n === 'min' ? 'pok' : 'min']?.stick; T.stick.bake((k, t) => { if (!o) return null; const s = o.rough(t); return { head: () => V(0, .17, .05).applyQuaternion(s.qh).add(s.c), chest: () => V(0, -.16, .10).applyQuaternion(s.qc).add(s.c), gut: () => V(0, .10, .10).applyQuaternion(s.qp).add(s.pel), guard: () => s.hl.clone().add(s.hr).multiplyScalar(.5) }[k]?.() ?? s[k].clone(); }); }
-      const s = T.stick.at(t), br = A.breath ?? .006, b = Math.sin(t * 3.4 + (n === 'min' ? 1 : 0)) * br; s.pel.y += b; s.c.y += b * 1.6; s.hl.y += b * 1.8; s.hr.y += b * 1.8;
+      const s = T.stick.at(t), br = A.breath ?? .006, b = Math.sin(t * 3.4 + (n === 'min' ? 1 : 0)) * br; s.c.y += b * .8; s.hl.y += b * .9; s.hr.y += b * .9; s.qc.multiply(q0.setFromAxisAngle(AX, -b * 1.6));
       if (A.shake) { const k = (typeof A.shake === 'function' ? A.shake(t) : A.shake) * .012; [s.pel, s.hl, s.hr].forEach((p, i) => { p.x += noise(t * 31 + i * 9) * k; p.y += noise(t * 29 + i * 9 + 40) * k * .7; p.z += noise(t * 33 + i * 9 + 80) * k; }); }
       if (this.PQ) { for (const k of ['pel', 'c', 'hl', 'hr', 'fl', 'fr']) { const w = s[k]; s[k] = this.W(w.x, w.y, w.z); } for (const k of ['el', 'er', 'kl', 'kr']) s[k].applyQuaternion(this.PQ); for (const k of ['qp', 'qc', 'qh', 'ql', 'qr']) s[k].premultiply(this.PQ); }
       s.grow = A.grow ? A.grow(t) : null; return s;

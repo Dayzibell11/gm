@@ -5,6 +5,7 @@ import { Fx } from './fx.js';
 import { Stage } from './stage.js';
 import { Post } from './post.js';
 import { joints, sketch } from './stick.js';
+import { setGait } from './gait.js';
 import { Director, setPoses, COL } from './director.js';
 
 const q = new URLSearchParams(location.search), W = +(q.get('w') ?? 1280), H = Math.round(W * 9 / 16), cv = document.getElementById('c');
@@ -12,7 +13,7 @@ const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, preserv
 const [bm, bp, band, env, level, poses, tm, tp] = await Promise.all([pack('assets/min'), pack('assets/pokpong'), pack('assets/bracelet'), pack('../web/assets/env'), fetch('../web/assets/level.json').then((r) => r.json()), fetch('assets/poses.json').then((r) => r.json()), texture('assets/min.webp'), texture('assets/pokpong.webp')]);
 const EX = ['calm', 'focus', 'angry', 'shout', 'pain', 'smirk', 'shut', 'xfocus', 'xangry', 'xshout', 'xsmirk'], faces = async (n) => Object.fromEntries(await Promise.all(EX.map(async (e) => [e, await texture(`assets/${n}_${e}.webp`)])));
 const [fm, fp] = await Promise.all([faces('min'), faces('pokpong')]);
-setPoses(poses); renderer.autoClear = true;
+setPoses(poses); setGait(await fetch('assets/gait.json').then((r) => r.json())); renderer.autoClear = true;
 const stage = new Stage(renderer, env, level), rig = (m) => new Rig(m, poses.fist, poses.open);
 const L = { min: { band: [.3, 1.6, 2.6], col: COL.min.col, hot: COL.min.hot }, pok: { band: [.3, 1.6, 2.6], col: COL.pok.col, hot: COL.pok.hot } };
 const actors = { min: new Actor('min', { body: bm, band }, rig(bm.meta), tm, fm, stage.scene, L.min), pok: new Actor('pok', { body: bp, band }, rig(bp.meta), tp, fp, stage.scene, L.pok) };

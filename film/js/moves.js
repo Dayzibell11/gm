@@ -95,22 +95,7 @@ Object.assign(X, {
   flpC: Mn({ air: 1, hips: [0, 0, 0], hips_r: [0, 10, 0], spine: [0, -16, 0], head: [0, -14, 0], hand_l: [.10, .26, .48], hand_r: [.10, -.26, .48], elbow_l: [0, 1, 0], elbow_r: [0, -1, 0], foot_l: [.62, .06, .42], foot_r: [.10, -.12, .40], knee_r: [1, 0, .6], footr_l: [0, 30, 0], wrist_l: null, wrist_r: null }),
   flpT: Mn({ air: 1, hips: [0, 0, 0], hips_r: [0, 30, 0], spine: [0, 40, 0], head: [0, 0, 0], hand_l: [.36, .26, -.30], hand_r: [.36, -.26, -.30], foot_l: [.36, .12, .52], foot_r: [.26, -.12, .44], knee_l: [1, .2, .8], knee_r: [1, -.2, .8], wrist_l: null, wrist_r: null }),
 });
-/** วิ่ง: เฟสมาจากระยะทางที่รากเคลื่อนจริง เท้าที่ยันจึงไม่ไถล  root = คีย์ราก, style 'pok' แกว่งหมัด 'min' ลู่แขนไปหลัง */
-export function gait(who, root, t0, t1, o = {}) {
-  const at = (t) => flow(root, t), out = [], h = 1 / 240; let ph = o.ph ?? 0, n = 0, pv = null; const every = 5;
-  for (let t = t0; t <= t1 + 1e-6; t += h, n++) {
-    const a = at(t), b = at(t + h), v = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / h || pv || 0, S = clamp(.9 + v * .34, 1.0, 4.4), d = clamp(.60 - .05 * v, .24, .6), A = Math.min(.56, S * d / 2), sp = clamp(v / 6); const acc = pv === null ? 0 : (v - pv) / h; pv = v;
-    if (n % every === 0) {
-      const leg = (u) => { u -= Math.floor(u); if (u < d) { const k = u / d; return [A * (1 - 2 * k), .077 + .06 * ss(.6, 1, k), lerp(-10, 46, ss(.35, 1, k))]; } const k = (u - d) / (1 - d), w = k * k * (3 - 2 * k); return [lerp(-A, A * 1.06, w) + .06 * Math.sin(Math.PI * k), .13 + (.16 + .34 * sp) * Math.sin(Math.PI * Math.min(1, k * .92 + .06)) ** 1.2 * (1 - .35 * k), lerp(60, -14, ss(0, .8, k)) * (.5 + .5 * sp)]; };
-      const L = leg(ph), R = leg(ph + .5), c = Math.cos(ph * TAU), ln = (o.lean ?? (who === 'min' ? 34 : 22)) * (.35 + .65 * sp) + clamp(acc * .5, -8, 14), bob = -.15 - .05 * sp + .055 * sp * Math.cos(ph * 2 * TAU - 2.2), P = { hips: [0, 0, bob], hips_r: [-15 * c, ln, 4 * Math.sin(ph * TAU)], spine: [26 * c, ln * .35, 0], foot_l: [L[0], .06, L[1]], foot_r: [R[0], -.06, R[1]], footr_l: [0, L[2], 0], footr_r: [0, R[2], 0], knee_l: [1, .05, .25], knee_r: [1, -.05, .25] };
-      if (who === 'min') Object.assign(P, { hand_l: [-.42 + .07 * c, .28, -.12 + .05 * c], hand_r: [-.42 - .07 * c, -.28, -.12 - .05 * c], elbow_l: [-.5, .9, .3], elbow_r: [-.5, -.9, .3], wrist_l: null, wrist_r: null, twist_l: 0, twist_r: 0 });
-      else Object.assign(P, { hand_l: [.08 - .34 * c, .20 + .03 * c, -.22 - .17 * c], hand_r: [.08 + .34 * c, -.20 + .03 * c, -.22 + .17 * c], elbow_l: [-1, .5, -.2], elbow_r: [-1, -.5, -.2] });
-      out.push([t, (who === 'min' ? Mn : Pk)(P), 'lin']);
-    }
-    ph += v * h / S;
-  }
-  out[0][2] = undefined; return out;
-}
+export { gait } from './gait.js';
 /** ท่าโดนตีใช้ได้ทั้งสองคน */
 export const as = (who, n, o = {}) => (who === 'min' ? Mn : Pk)({ ...(typeof n === 'string' ? X[n] : n), ...o });
 /** ต่อท่า: seq([[t, 'ชื่อ' หรือท่า, ease, ทับค่า], ...]) */
