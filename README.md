@@ -119,6 +119,8 @@ import ava_setup; ava_setup.run(force=True)
 
 เสียงเอฟเฟกต์เป็นไฟล์ CC0 จาก OpenGameArt รายชื่อผู้สร้างและลิงก์อยู่ใน `SourceArt/Audio/cc0/CREDITS.md` ส่วนดนตรีเป็นของโปรเจกต์เอง จังหวะกระแทกและฝีเท้าอ่านเวลาจากโครง stickman โดยตรง
 
+ท่าเดิน วิ่ง และจังหวะโยกตัวตอนตั้งการ์ดมาจากโมชันแคปเจอร์ของคนจริง (`Tools/build_mocap.py` → `film/assets/gait.json`, ใช้ใน `film/js/gait.js`): The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. ไฟล์ BVH แปลงโดย Bruce Hahne
+
 ```bash
 STICK=1 node Tools/film_render.js sheet out.jpg 480 4 'trade:*16'       # ภาพร่าง stickman ของช็อต
 BONES=1 node Tools/film_render.js sheet out.jpg 640 4 'trade:*16'       # โมเดลจริงมีกระดูก stickman ทับ
