@@ -51,7 +51,7 @@ void main(){
   vec3 V=normalize(cameraPosition-vW);
   vec3 b=vB,s=vS;
   if(uMap>.5){ vec3 t=texture2D(map,vUv2).rgb; s=t*(vS/max(vB,vec3(.004))); b=t; }
-  vec3 Nl=uFace>.5?normalize(mix(N,uHeadF,.78)):N; float l=smoothstep(-.02,.06,dot(Nl,uSun)+(uFace>.5?.24:0.)); // หน้าใช้แสงเรียบตามทิศศีรษะ ไม่เป็นปื้น
+  vec3 Nl=uFace>.5?normalize(mix(N,uHeadF,.78)):N; float l=smoothstep(-.02,.06,dot(Nl,uSun)+(uFace>.5?.72:0.)); // หน้าใช้แสงเรียบตามทิศศีรษะ ไม่เป็นปื้น
   // ผิวทั้งตัวใช้แค่สองสี (สว่าง/เงา) เงาที่วาดไว้ในเท็กซ์เจอร์นับเป็นเงาสีเดียวกัน หน้า คอ หู แขน จึงตรงกันเสมอ
   float skin=step(vB.b*1.5,vB.r)*step(.45,vB.r); vec3 dk=vB-vS; float pk=skin*(dot(dk,dk)<1e-4?1.:clamp(1.-dot(b-vS,dk)/max(dot(dk,dk),1e-5),0.,1.)); if(skin>.5){ vec3 S2=mix(vS,max(vB,vS),.34)*(dot(dk,dk)<1e-4?1.17:1.); float nr=1.-smoothstep(.02,.14,length(b-vS)); s=mix(max(b*(S2/max(vB,vec3(.004))),min(b,S2)),S2,nr); b=mix(b,S2,nr); }
   vec3 skD=mix(uDark,vec3(dot(uDark,vec3(.3333))),.55); vec3 dT=skin>.5?skD:uDark;
