@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>นครแฟนตาซี</title>
+<meta name="claude:search" content="เมืองแฟนตาซี 3 มิติที่เดินสำรวจได้ เข้าไปในบ้าน โรงเตี๊ยม มหาวิหาร ปราสาท และหอจอมเวทได้ทุกหลัง มีตลาด ท่าเรือ ป่าเอลฟ์ ทะเลทราย หมู่บ้านหิมะ และไร่นา มองแบบบุคคลที่หนึ่ง กดแผนที่เพื่อย้ายย่าน สลับกลางวันกลางคืน และบินชมเมืองได้ A walkable 3D fantasy city, like an open-world game town.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=Sarabun:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#0e2a33;--sea:#1d6f83;--roof:#e2603f;--ink:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--ink);font:16px/1.5 Sarabun,"Noto Sans Thai",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+button{font:600 16px/1.2 Sarabun,"Noto Sans Thai",sans-serif;color:#fff;background:rgba(14,42,51,.78);border:0;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{background:var(--sea)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}button[aria-pressed=true]{background:var(--roof)}
+header{position:fixed;left:16px;top:14px;text-shadow:0 2px 10px rgba(0,20,30,.75);pointer-events:none}
+header h1{font:400 30px/1.15 Chonburi,Sarabun,serif;margin:0}header p{margin:2px 0 0;font-size:17px}
+nav{position:fixed;right:16px;top:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
+#hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:rgba(14,42,51,.78);border-radius:10px;padding:9px 16px;text-align:center;width:max-content;max-width:calc(100vw - 32px);pointer-events:none;transition:opacity .6s}
+#dot{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.75);pointer-events:none}
+#stick{position:fixed;left:26px;bottom:34px;width:124px;height:124px;border-radius:50%;background:rgba(14,42,51,.38);border:2px solid rgba(255,255,255,.45);pointer-events:none;display:none}
+#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(255,255,255,.75)}
+.touch #stick{display:block}.touch #hint{bottom:auto;top:128px}.touch #dot{display:none}
+#load{position:fixed;inset:0;background:var(--deep) url(poster.jpg) center/cover;display:flex;align-items:flex-end;transition:opacity .7s}
+#load div{width:100%;padding:90px max(5vw,20px) 34px;background:linear-gradient(transparent,rgba(8,30,38,.93) 62%)}
+#load h2{font:400 clamp(36px,7vw,52px)/1.08 Chonburi,Sarabun,serif;margin:0 0 8px}#load p{margin:0 0 16px;max-width:60ch;font-size:17px}
+#bar{height:8px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--roof)}
+#pct{font-size:15px;margin-top:8px}
+#map{position:fixed;inset:0;background:rgba(8,26,32,.94);display:none;overflow:auto;padding:70px 16px 24px;touch-action:auto}#map.on{display:block}
+#map .close{position:fixed;right:16px;top:14px}#map h2{position:fixed;left:16px;top:14px;margin:0;font:400 28px/44px Chonburi,Sarabun,serif}
+#map .in{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px}
+#sheet{position:relative;aspect-ratio:1;background:url(map.jpg) center/100%;border-radius:14px;max-height:calc(100vh - 110px)}
+#sheet button{position:absolute;min-height:0;width:26px;height:26px;padding:0;margin:-13px;border-radius:50%;background:var(--roof);border:3px solid #fff}
+#sheet button:hover{background:#fff}#me{position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;background:#ffe26a;border:3px solid #20353c;pointer-events:none}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}#list button{background:var(--sea);text-align:left;padding:8px 12px;min-height:50px}#list button:hover{background:var(--roof)}
+#list h3{grid-column:1/-1;margin:8px 0 0;font-size:17px}
+@media(max-width:760px){#map .in{grid-template-columns:minmax(0,1fr)}#sheet{max-height:none}header h1{font-size:23px}header p{font-size:15px}nav{max-width:52vw}nav button{padding:0 12px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="ภาพเมืองสามมิติ"></canvas>
+<div id="dot"></div>
+<header><h1>นครแฟนตาซี</h1><p id="where">กำลังเตรียมเมือง</p></header>
+<nav><button id="bmap">แผนที่</button><button id="bnight" aria-pressed="false">กลางคืน</button><button id="bfly" aria-pressed="false">บินชม</button></nav>
+<div id="stick"><i></i></div>
+<div id="hint"></div>
+<section id="map" aria-label="แผนที่"><h2>เลือกที่หมาย</h2><button class="close" id="bclose">ปิดแผนที่</button><div class="in"><div id="sheet"><span id="me"></span></div><div id="list"></div></div></section>
+<div id="load"><div><h2>นครแฟนตาซี</h2><p>เมืองใหญ่ริมทะเลที่เปิดประตูเข้าไปดูข้างในได้ทุกบ้าน ตั้งแต่โรงเตี๊ยมถึงท้องพระโรง ล้อมด้วยป่าเอลฟ์ ทะเลทราย เขาหิมะ และไร่นา</p><div id="bar" style="padding:0;background:rgba(255,255,255,.25)"><i id="fill"></i></div><p id="pct">กำลังโหลด</p></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -77,6 +77,56 @@ import ava_setup; ava_setup.run(force=True)
 
 เครื่องมือใน `Tools/` ใช้ Python กับ `pip install bpy numpy pillow` เมื่อสร้างไฟล์ใน `SourceArt/` ใหม่แล้วต้อง import ใหม่ใน editor
 
+## เมืองแฟนตาซี
+
+ชุด asset เมืองใหญ่ 560 x 560 ม. แยกจากด่านของเกมหลัก สร้างด้วย Blender 5.3 ทั้งรูปทรงและ texture (ไม่มีไฟล์ของบุคคลที่สาม)
+
+![ตลาดกลางเมือง](Docs/fantasy_market.jpg)
+![เมืองจากมุมสูง](Docs/fantasy_aerial.jpg)
+![ในโรงเตี๊ยม](Docs/fantasy_in_tavern.jpg)
+
+ภาพเรนเดอร์ใน Blender ไม่ใช่ภาพจากใน Unreal มุมอื่นอยู่ใน `Docs/fantasy_*.jpg`
+
+| มีอะไร | จำนวน |
+|---|---|
+| mesh (FBX) | 233 ชิ้น: อาคาร 42 แบบ ของตกแต่ง เฟอร์นิเจอร์ ต้นไม้ เรือ สัตว์ และชาวเมือง 17 แบบ |
+| texture PBR 1024 px | 37 ชุด (สี / normal / AO-rough-metal) + splat map ของพื้นดิน |
+| อาคารในเมือง | 209 หลัง ประตู 233 บาน ทุกบานเดินผ่านได้ |
+| ความมีชีวิต | ชาวเมือง 317 คนตามจุดต่าง ๆ และอีก 55 คนเดินไปมา พร้อมสัตว์ เรือ นกนางนวล กังหัน และควันไฟ |
+| ย่าน | ตลาดและเมืองเก่า ท่าเรือ เนินปราสาท ผาจอมเวทกับเกาะลอย ป่าเอลฟ์ ทะเลทราย หมู่บ้านหิมะ ไร่นา |
+
+ในบ้านมีห้อง บันได และเฟอร์นิเจอร์จริง หอคอยขึ้นบันไดเวียนได้ถึงยอด
+
+### ใส่ใน Unreal
+
+Build โปรเจกต์ตามหัวข้อติดตั้งก่อน เปิด Output Log เปลี่ยนช่องคำสั่งเป็น **Python** แล้วสั่ง:
+
+```python
+import fantasy_city_setup as fc; fc.run()
+```
+
+สคริปต์จะ import ทุกอย่างเข้า `/Game/FantasyCity` แล้วสร้างแผนที่ `L_FantasyCity` เปิดแผนที่แล้วกด **Play** เพื่อเดินสำรวจ (WASD, เมาส์, Shift วิ่ง, Space กระโดด) ประตูเปิดค้างไว้ กังหัน เรือ นก และชาวเมืองเคลื่อนไหวด้วย Level Sequence
+
+> **สถานะ:** ไฟล์ FBX นำเข้ากลับใน Blender ได้ถูกขนาด และสคริปต์ผ่านการไล่ลำดับกับ API จำลองเท่านั้น ยังไม่เคยรันหรือคอมไพล์ (`FantasyWalker.cpp`) ใน Unreal จริง
+
+### แก้และสร้างใหม่
+
+```
+pip install bpy numpy scipy pillow
+python3 Tools/fantasy_city/build.py textures      # texture
+python3 Tools/fantasy_city/build.py export        # FBX + ผังเมือง
+python3 Tools/fantasy_city/build.py blend city.blend   # ประกอบทั้งเมืองไว้เปิดใน Blender
+python3 Tools/fantasy_city/check_enter.py         # ตรวจว่าเดินเข้าทุกอาคารและขึ้นทุกชั้นได้
+python3 Tools/fantasy_city/web_export.py OUT      # ข้อมูลสำหรับหน้าเดินชมในเบราว์เซอร์ (Tools/fantasy_city/web)
+```
+
+| อยากแก้ | แก้ที่ |
+|---|---|
+| ผังเมือง ถนน ภูมิประเทศ | `layout.py` |
+| อาคาร | `buildings.py`, `arch.py` |
+| ของตกแต่ง ต้นไม้ ผู้คน | `props.py` |
+| ลวดลายพื้นผิว | `textures.py` |
+
 ## แก้ปัญหา
 
 - **"could not be compiled" ตอนเปิดโปรเจกต์** — build จาก Visual Studio แล้วดู error แรกสุดในแท็บ Output

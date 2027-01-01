@@ -1,0 +1,307 @@
+{
+ "materials": {
+  "Banner": {
+   "tex": "Signs",
+   "png": false,
+   "glow": 0,
+   "two_sided": true,
+   "kind": "cloth"
+  },
+  "Bark": {
+   "tex": "Bark",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Blade": {
+   "tex": "Fabric",
+   "png": false,
+   "glow": 0,
+   "two_sided": true,
+   "kind": "opaque"
+  },
+  "Books": {
+   "tex": "Books",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Brick": {
+   "tex": "Brick",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Carpet": {
+   "tex": "Carpet",
+   "png": false,
+   "glow": 0,
+   "two_sided": true,
+   "kind": "opaque"
+  },
+  "Cloth": {
+   "tex": "Fabric",
+   "png": false,
+   "glow": 0,
+   "two_sided": true,
+   "kind": "opaque"
+  },
+  "Cobble": {
+   "tex": "Cobble",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Crystal": {
+   "tex": "Paint",
+   "png": false,
+   "glow": 0.55,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Dirt": {
+   "tex": "Dirt",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Fabric": {
+   "tex": "Fabric",
+   "png": false,
+   "glow": 0,
+   "two_sided": true,
+   "kind": "opaque"
+  },
+  "Falls": {
+   "tex": "Falls",
+   "png": true,
+   "glow": 0,
+   "two_sided": true,
+   "kind": "falls"
+  },
+  "Fieldstone": {
+   "tex": "Fieldstone",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Flagstone": {
+   "tex": "Flagstone",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Foliage": {
+   "tex": "Foliage",
+   "png": true,
+   "glow": 0,
+   "two_sided": true,
+   "kind": "foliage"
+  },
+  "GlassLit": {
+   "tex": "Glass",
+   "png": false,
+   "glow": 0.9,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Glow": {
+   "tex": "Paint",
+   "png": false,
+   "glow": 4.0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Gold": {
+   "tex": "Gold",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Grass": {
+   "tex": "Grass",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Iron": {
+   "tex": "Iron",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Lava": {
+   "tex": "Lava",
+   "png": false,
+   "glow": 3.0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Logs": {
+   "tex": "Logs",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Marble": {
+   "tex": "Marble",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Paint": {
+   "tex": "Paint",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Planks": {
+   "tex": "Planks",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "PlanksGrey": {
+   "tex": "PlanksGrey",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Plaster": {
+   "tex": "Plaster",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Rock": {
+   "tex": "Rock",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "RoofTile": {
+   "tex": "RoofTile",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Sandstone": {
+   "tex": "Sandstone",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Shingle": {
+   "tex": "Shingle",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Signs": {
+   "tex": "Signs",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Skin": {
+   "tex": "Paint",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Smoke": {
+   "tex": "Smoke",
+   "png": true,
+   "glow": 0,
+   "two_sided": true,
+   "kind": "smoke"
+  },
+  "Snow": {
+   "tex": "Snow",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "StainedGlass": {
+   "tex": "StainedGlass",
+   "png": false,
+   "glow": 0.8,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Steel": {
+   "tex": "Steel",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "StoneWall": {
+   "tex": "StoneWall",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Terrain": {
+   "tex": "Terrain",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "terrain"
+  },
+  "Thatch": {
+   "tex": "Thatch",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Timber": {
+   "tex": "Timber",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "opaque"
+  },
+  "Water": {
+   "tex": "Water",
+   "png": false,
+   "glow": 0,
+   "two_sided": false,
+   "kind": "water"
+  }
+ },
+ "tile": {
+  "Grass": 4.0,
+  "Dirt": 4.0,
+  "Cobble": 3.0,
+  "Rock": 6.0,
+  "Sand": 5.0,
+  "Snow": 6.0,
+  "Forest": 4.0
+ }
+}
