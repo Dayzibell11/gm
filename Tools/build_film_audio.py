@@ -154,6 +154,7 @@ def reverb(x, d=1.5, g=.16):
 env = np.abs(sub).max(1); w = int(.02 * SR); env = np.convolve(env, np.ones(w) / w, 'same'); r = np.exp(-1 / (.22 * SR)); e = np.empty(N); v = 0.; step = 64; ds = env[:N // step * step].reshape(-1, step).max(1); out = []
 for a in ds: v = max(a, v * r ** step); out.append(v)
 duck = np.interp(np.arange(N), np.arange(len(out)) * step, out); mus *= (1 / (1 + 1.6 * duck))[:, None]
+qe = st('eyesM'); quiet = np.interp(np.arange(N) / SR, [qe - .12, qe + .04, st('fullM') - .05, hit('fullM', 'burst') - .02], [1, .30, .36, 1])[:, None]; fx *= quiet; sub *= quiet; mus *= quiet  # เงียบตอนตาเปิด ก่อนระเบิดพลัง
 wet = fx + sub * .5; mix = mus * .82 + fx * .9 + sub * .95 + reverb(wet)
 pk = np.abs(mix).max(1); m = len(pk) // 441 * 441; b = pk[:m].reshape(-1, 441).max(1); b = np.maximum.reduce([np.roll(b, k) for k in range(-3, 4)]); gain = np.minimum(1, 1.0 / np.maximum(b, 1e-6)); gain = np.convolve(np.pad(gain, 6, 'edge'), np.ones(13) / 13, 'valid')
 mix *= np.interp(np.arange(N), np.arange(len(gain)) * 441 + 220, gain)[:, None]; mix = np.tanh(mix * 1.05) * .93; f0 = int(.8 * SR); mix[-f0:] *= np.linspace(1, 0, f0)[:, None]
