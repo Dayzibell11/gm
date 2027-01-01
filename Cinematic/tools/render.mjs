@@ -1,0 +1,14 @@
+// node render.mjs still out_dir W H t1 t2 ...   |   node render.mjs seq out_dir W H fps from to   |  node render.mjs info out.json
+import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+const require = createRequire(import.meta.url); let pw; try { pw = require('playwright'); } catch { pw = require('/opt/node22/lib/node_modules/playwright'); }
+import { buildSync } from 'esbuild';
+const D = path.dirname(path.dirname(fileURLToPath(import.meta.url))), R = path.dirname(D), [mode, out, ...a] = process.argv.slice(2); const W = +a[0] || 320, H = +a[1] || 180;
+const js = buildSync({ entryPoints: [D + '/src/main.js'], bundle: true, write: false, format: 'iife' }).outputFiles[0].text; const g = f => fs.readFileSync(f).toString('base64');
+const b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-watchdog'] }); const p = await b.newPage(); p.setDefaultTimeout(0); p.on('console', m => { const t = m.text(); if (!/GPU stall/.test(t)) console.log(t.slice(0, 1500)); }); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 1200)));
+await p.setContent('<body></body>'); await p.addScriptTag({ content: js }); const T0 = Date.now();
+const SET = process.env.GENGA ? (process.env.GENGA === 'duet' ? 'duet' : 'genga') : 'motion'; const info = await p.evaluate(([d, W, H, o]) => boot(d, W, H, o), [{ Min: g(R + '/SourceArt/Original/min.glb'), Pokpong: g(R + '/SourceArt/Original/pokpong.glb'), env: g(D + '/assets/env.glb'), motion: g(D + `/assets/${SET}.bin`), meta: JSON.parse(fs.readFileSync(D + `/assets/${SET}.json`)), fonts: Object.fromEntries([[400, 'Regular'], [600, 'SemiBold'], [800, 'ExtraBold']].map(([w, n]) => [w, g(fs.existsSync(`${R}/Content/Fonts/Kanit-${n}.ttf`) ? `${R}/Content/Fonts/Kanit-${n}.ttf` : `${R}/Content/Fonts/Kanit-Bold.ttf`)])) }, W, H, { genga: process.env.GENGA && SET, keep: true, low: W < 1000, samples: +(process.env.SAMPLES ?? 4) }]);
+console.log('boot', Date.now() - T0, 'ms  dur', info.dur.toFixed(2)); const save = async (t, f) => fs.writeFileSync(f, Buffer.from((await p.evaluate(t => frame(t), t)).split(',')[1], 'base64'));
+if (mode === 'info') fs.writeFileSync(out, JSON.stringify(info)); else fs.mkdirSync(out, { recursive: true });
+if (mode === 'still') for (const x of a.slice(2)) { const s = Date.now(); let t = x; if (x.includes(':')) { const [i, u] = x.split(':'); const q = info.shots[i]; t = q[1] + (q[2] - q[1]) * u; } await save(+t, `${out}/${x.replace(':', '_')}.jpg`); if (process.env.V) console.log(x, Date.now() - s); }
+if (mode === 'seq') { const fps = +a[2], i0 = +a[3], i1 = Math.min(+a[4], Math.floor(info.dur * fps)); for (let i = i0; i < i1; i++) { const f = `${out}/${String(i).padStart(5, '0')}.jpg`; if (fs.existsSync(f)) continue; await save((i + .5) / fps, f + '.tmp'); fs.renameSync(f + '.tmp', f); } }
+await b.close();
