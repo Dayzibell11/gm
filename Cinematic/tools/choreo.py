@@ -205,10 +205,11 @@ class Track:
             if f >= s.T: continue
             d = tg - e[f]; L = np.linalg.norm(d); d = d * min(1, .34 / max(L, 1e-6)); w = np.exp(-np.maximum(0, th - t) ** 2 / (2 * .055 ** 2)) * (t <= th) + np.exp(-(np.maximum(0, t - th - .03)) ** 2 / (2 * .06 ** 2)) * (t > th)
             Q = ik(Q, H, limb, e + d * w[:, None], np.ones(s.T))
+        for k in "LR": Q = clear_arm(Q, H, k)
         # ฝ่ามือ
         for side, ks, F, P in s.hands_q:
             w = keys(t, ks).clip(0, 1); wq, _ = SK.fk(Q, H); y = heading(qmul(wq[:, I["Hips"]], qinv(SK.bq[0]))); y = np.full(s.T, s.yaw) if not s.grounded else gaussian_filter1d(np.unwrap(y), 6); f, l = frame(y); up = np.array([0, 1., 0]); mk = lambda v: f * v[0] + l * v[1] + up * v[2]
-            i = I["Hand." + side]; q = handq(side, mk(F), mk(P)); Q[:, i] = qmul(qinv(wq[:, SK.parent[i]]), qslerp(wq[:, i], q, w[:, None]))
+            i = I["Hand." + side]; q = handq(side, mk(F), mk(P)); lq = qmul(qinv(wq[:, SK.parent[i]]), qslerp(wq[:, i], q, w[:, None])); l0 = Q[:, i]; dq = qmul(lq, qinv(l0)); dq = np.where(dq[:, 3:] < 0, -dq, dq); an = 2 * np.arccos(dq[:, 3].clip(-1, 1)); k_ = np.where(an > 1.0, (1.0 + .45 * np.tanh((an - 1.0) / .45)) / np.maximum(an, 1e-6), 1.); Q[:, i] = qmul(qslerp(np.tile([0, 0, 0, 1.], (s.T, 1)), dq, k_[:, None]), l0)  # ข้อมือหักได้ไม่เกินจริง
         for a in range(1, s.T): Q[a] = np.where((Q[a] * Q[a - 1]).sum(-1, keepdims=True) < 0, -Q[a], Q[a])
         s.Q, s.H = Q, H; s.wq, s.wp = SK.fk(Q, H); return s
 
@@ -235,19 +236,51 @@ class Track:
         return Q, H + X
 
 
-def ik(Q, H, limb, target, w, pole=None):
+HINGE = {"L": np.array([-.853, -.142, .502]), "R": np.array([-.853, .142, -.502])}  # แกนพับศอกในกรอบต้นแขน (วัดจากคลิปจริง)
+
+
+def swivel(v, to, ax, mx):
+    """หมุน v รอบแกน ax ไปหา to ไม่เกิน mx เรเดียน (เข้าใกล้ขีดจำกัดแบบนุ่ม)"""
+    an = np.arctan2((np.cross(v, to) * ax).sum(1), (v * to).sum(1)); an = np.sign(an) * mx * np.tanh(np.abs(an) / mx); return qrot(qexp(ax * an[:, None]), v)
+
+
+def ik(Q, H, limb, target, w, pole=None, free=False):
     """IK 2 ท่อน คงระนาบศอก/เข่าเดิม; w = น้ำหนัก (T,)"""
     if np.max(w) <= 1e-4: return Q
     a, b, c = (I[n] for n in LIMB[limb]); m = np.nonzero(w > 1e-4)[0]; q = Q[m]; wq, wp = SK.fk(q, H[m]); A, B, C = wp[:, a], wp[:, b], wp[:, c]; W = w[m][:, None]; T = C + (target[m] - C) * W
     la = np.linalg.norm(B - A, axis=1, keepdims=True); lb = np.linalg.norm(C - B, axis=1, keepdims=True); D = T - A; d = np.linalg.norm(D, axis=1, keepdims=True); n = D / np.maximum(d, 1e-6); mx = (la + lb) * .9985; d0 = d; d = np.where(d > mx * .93, mx * (.93 + .07 * np.tanh((d / mx - .93) / .07)), d); d = np.maximum(d, np.abs(la - lb) * 1.05 + .02); k_ = (W / .4).clip(0, 1); k_ = k_ * k_ * (3 - 2 * k_); d = np.minimum(d0 + (d - d0) * k_, la + lb - 1e-5)  # ค่อย ๆ ใช้ขีดจำกัดระยะเหยียดตามน้ำหนัก กันเข่ากระตุก
     o = (C - A) / np.maximum(np.linalg.norm(C - A, axis=1, keepdims=True), 1e-6); pd = (B - A) - o * ((B - A) * o).sum(1, keepdims=True); pd = qrot(qbetween(o, n), pd)
-    if pole is not None: pp = pole[m]; pp = pp - n * (pp * n).sum(1, keepdims=True); pd = pd / np.maximum(np.linalg.norm(pd, axis=1, keepdims=True), 1e-6) * (1 - W) + pp / np.maximum(np.linalg.norm(pp, axis=1, keepdims=True), 1e-6) * W
+    if pole is not None and limb[1] == "H" and not free: pp = pole[m]; pp = pp - n * (pp * n).sum(1, keepdims=True); p0 = pd / np.maximum(np.linalg.norm(pd, axis=1, keepdims=True), 1e-6); p1 = swivel(p0, pp / np.maximum(np.linalg.norm(pp, axis=1, keepdims=True), 1e-6), n, 1.0); pd = p0 * (1 - W) + p1 * W
+    elif pole is not None: pp = pole[m]; pp = pp - n * (pp * n).sum(1, keepdims=True); pd = pd / np.maximum(np.linalg.norm(pd, axis=1, keepdims=True), 1e-6) * (1 - W) + pp / np.maximum(np.linalg.norm(pp, axis=1, keepdims=True), 1e-6) * W
     bad = np.linalg.norm(pd, axis=1) < 1e-4; pd[bad] = qrot(wq[bad, a], np.array([0, 0, 1.])); pd = pd - n * (pd * n).sum(1, keepdims=True); pd /= np.maximum(np.linalg.norm(pd, axis=1, keepdims=True), 1e-6)
     ca = ((la ** 2 + d ** 2 - lb ** 2) / (2 * la * d)).clip(-1, 1); B2 = A + n * la * ca + pd * la * np.sqrt(1 - ca ** 2); C2 = A + n * d
-    qa = qmul(qbetween(B - A, B2 - A), wq[:, a]); mid = qmul(qmul(qa, qinv(wq[:, a])), wq[:, b]); cur = qrot(mid, SK.off[c]); qb = qmul(qbetween(cur, C2 - B2), mid)
+    qa = qmul(qbetween(B - A, B2 - A), wq[:, a])
+    if limb[1] == "H":  # บิดต้นแขนรอบตัวเองให้ศอกพับถูกทาง
+        u = (B2 - A) / la; f = (C2 - B2) / lb; hn = np.cross(u, f); sn = np.linalg.norm(hn, axis=1, keepdims=True); hn = hn / np.maximum(sn, 1e-6); ax = qrot(qmul(qa, qinv(SK.bq[a])), HINGE[limb[0]]); ax = ax - u * (ax * u).sum(1, keepdims=True); tw = np.arctan2((np.cross(ax, hn) * u).sum(1), (ax * hn).sum(1)) * smooth((sn[:, 0] - .10) / .25); qa = qmul(qexp(u * tw[:, None]), qa)
+    mid = qmul(qmul(qa, qinv(wq[:, a])), wq[:, b]); cur = qrot(mid, SK.off[c]); qb = qmul(qbetween(cur, C2 - B2), mid)
     q = q.copy(); q[:, a] = qmul(qinv(wq[:, SK.parent[a]]), qa); q[:, b] = qmul(qinv(qa), qb)
     if limb[1] == "F": q[:, c] = qmul(qinv(qb), wq[:, c])
     Q = Q.copy(); Q[m] = q; return Q
+
+
+def sunk(c, base, U, E, Hd):
+    """แขนห่างแกนลำตัวเท่าไร: <1 = จมอยู่ในอก"""
+    r = []; iv = qinv(c)
+    for p in (U * .25 + E * .75, E, E * .6 + Hd * .4): v = qrot(iv, p - base); r.append(np.where((v[..., 1] < .0) & (v[..., 1] > -.42), np.sqrt((v[..., 0] / .125) ** 2 + ((v[..., 2] - .01) / .095) ** 2), 9.))
+    return np.min(r, 0)
+
+
+def clear_arm(Q, H, s):
+    """หมุนศอกรอบแนวไหล่-มือออกจากลำตัวเท่าที่จำเป็น มือยังอยู่ที่เดิม"""
+    wq, wp = SK.fk(Q, H); c = qmul(wq[:, I["Chest"]], qinv(SK.bq[I["Chest"]])); base = (wp[:, I["UpperArm.L"]] + wp[:, I["UpperArm.R"]]) / 2; U, E, Hd = (wp[:, I[n + s]] for n in ("UpperArm.", "LowerArm.", "Hand.")); k0 = sunk(c, base, U, E, Hd); la = (wp[:, I["UpperArm.L"]] - wp[:, I["UpperArm.R"]]) * (1 if s == "L" else -1); la = la / np.linalg.norm(la, axis=1, keepdims=True)
+    cross = lambda e: -((e - U) * la).sum(1) / np.linalg.norm(e - U, axis=1); c0 = cross(E)  # >0 = ต้นแขนไขว้เข้ากลางอก
+    if (k0 > .9).all() and (c0 < .42).all(): return Q
+    n = Hd - U; n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6); A = np.radians(np.arange(-100, 101, 5)); Es = [U + qrot(qexp(n * a), E - U) for a in A]; K = np.stack([sunk(c, base, U, e, Hd) for e in Es], 1); cost = np.maximum(0, 1.02 - K) * 400 + np.maximum(0, np.stack([cross(e) for e in Es], 1) - .34) * 400 + np.degrees(np.abs(A))[None] * .5
+    need = (k0 < .95) | (c0 > .42); ang = np.where(need, A[cost.argmin(1)], 0.); sg = np.sign(ang.sum()) or 1
+    ang = np.where(need, A[(cost + 1e3 * (A * sg < 0)[None]).argmin(1)], 0.)  # ทั้งช่วงหมุนทางเดียว ไม่สะบัดไปมา
+    from scipy.ndimage import maximum_filter1d
+    m = gaussian_filter1d(maximum_filter1d(np.abs(ang), 13), 5, mode="nearest") * sg; off = E - U; pole = qrot(qexp(n * m[:, None]), off)
+    return ik(Q, H, s + "H", Hd, np.where(np.abs(m) > 1e-3, 1., 0.), pole, free=True)
 
 
 class Take:

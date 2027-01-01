@@ -4,6 +4,7 @@ from multiprocessing import Pool
 from takes import *
 SET = sys.argv[1] if len(sys.argv) > 1 else "motion"
 if SET == "genga": from takes_g import *
+if SET == "duet": from takes_g import *; from takes_d import *
 MB = [I[n] for n in MAIN]; PTS = ["Hand.L", "Hand.R", "Foot.L", "Foot.R", "Hips", "Chest", "Head"]; FD = 6
 
 
@@ -20,7 +21,7 @@ def one(n):
 
 
 if __name__ == "__main__":
-    with Pool(4) as p: R_ = p.map(one, GENGA if SET == "genga" else list(TAKES), 1)
+    with Pool(4) as p: R_ = p.map(one, GENGA if SET == "genga" else DUET if SET == "duet" else list(TAKES), 1)
     blob = b""; J = dict(fps=60, fd=FD, main=MAIN, fing=[SK.names[i] for i in FI], pts=PTS, takes={})
     for n, dur, fr, ev, tr in R_:
         t = J["takes"][n] = dict(dur=dur, n=fr, ev=ev, tr={})

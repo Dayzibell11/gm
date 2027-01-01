@@ -65,7 +65,7 @@ void main(){
   if(uGlow>.5) c=uGlowCol*uGlowK*mix(vec3(1.),vB,.35);
   if(uGen>.5&&uGlow<.5){ // โหมดภาพคีย์ : สีจริงของตัวละคร แต่แบนสองโทน ตัดขอบเงาคม
     float q=dot(Nl,uSun)+(uFace>.5?.12:-.06), L=dot(b,vec3(.3,.59,.11)); float sh=step(q,0.); vec3 f=mix(b,b*mix(vec3(.52,.56,.74),vec3(.62,.60,.78),smoothstep(.1,.6,L)),sh);
-    f=mix(f,uGenA>.5?vec3(1.,.74,.40):vec3(.55,.86,1.),step(.74,fr)*step(.30,dot(N,uRimDir))*step(0.,q)*.75); c=mix(f,uHitCol,uHit);
+    f*=mix(uLit,uDark,sh); f=mix(f,uRim*(uGenA>.5?vec3(1.,.74,.40):vec3(.55,.86,1.)),step(.74,fr)*step(.30,dot(N,uRimDir))*step(0.,q)*.75); c=mix(f,uHitCol,uHit);
   }
   c=mix(c,uHitCol,uHit);
   gl_FragColor=vec4(c,uGen>.5?.5:1.);

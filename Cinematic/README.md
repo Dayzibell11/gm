@@ -39,6 +39,21 @@ TOTAL=649 tools/film.sh frames_g 24 3
 node tools/render.mjs info ginfo.json && python3 tools/mix_g.py ginfo.json music gmix.wav
 ```
 
+## คัต "เงาวันเก่า" (41 วิ, 60 fps)
+
+มวยประชิดตัวล้วนในมิติหิน ตัดสลับกับตอนซ้อมกันวันเก่าด้วยท่าเดียวกัน จบด้วยฝ่ามือที่ถึงตัวพร้อมกัน คิวอยู่ใน `tools/takes_d.py` กล้อง ฉาก และจังหวะอยู่ใน `src/duet.js`
+
+```bash
+python3 tools/bake.py duet
+export GENGA=duet
+for i in $(seq 0 60 2460); do node tools/render.mjs seq frames_d 1920 1080 60 $i $((i+60)); done   # แบ่งรันขนานได้
+node tools/render.mjs info dinfo.json && python3 tools/mix_d.py dinfo.json music dmix.wav
+```
+
+## ตรวจแขน
+
+`python3 tools/arms.py standoff final d_main ...` รายงานช่วงที่ศอกพับผิดทาง ข้อมือหักเกิน หรือศอกกางผิดธรรมชาติ ตัวแก้อยู่ใน `ik()` ของ `tools/choreo.py`
+
 ## แก้ตรงไหน
 
 - ท่าและจังหวะปะทะ: `tools/takes.py`
