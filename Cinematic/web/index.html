@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>ปกป้อง VS มิน</title>
+<meta name="claude:search" content="ฉากต่อสู้อนิเมะ 3 มิติแบบเรียลไทม์ระหว่างปกป้องกับมินจากเกม AVA: First Pulse ยาว 2 นาที 10 วินาที ผู้ชมกดเล่น หยุด เลื่อนเวลา เล่นช้า หรือกระโดดไปแต่ละช่วงได้ ภาพแนวเซลเชดในสนามประลองตอนเย็น ไล่ไปถึงอวกาศ. Anime fight cinematic player in three.js.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Kanit;font-weight:400;src:url(kanit-400.ttf)}@font-face{font-family:Kanit;font-weight:600;src:url(kanit-600.ttf)}@font-face{font-family:Kanit;font-weight:800;src:url(kanit-800.ttf)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:#141b33;color:#fff;color-scheme:dark;font:400 16px/1.5 Kanit,'Noto Sans Thai',sans-serif;display:flex;flex-direction:column}
+#stage{position:relative;background:#000;width:100%;max-width:calc((100vh - 190px)*16/9);margin:0 auto;aspect-ratio:16/9;overflow:hidden}
+#stage:fullscreen{max-width:none}#cv{display:block;width:100%!important;height:100%!important;object-fit:contain;cursor:pointer}
+#cover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;padding:clamp(16px,5%,56px);background:#141b33 url(cover.jpg) right center/cover}
+#cover::before{content:'';position:absolute;inset:0;background:linear-gradient(#141b3300 45%,#141b33d9)}#cover>*{position:relative}
+h1{margin:0;font-weight:800;font-size:clamp(30px,6vw,52px);line-height:1.1}
+button,select{font:600 16px Kanit,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:6px;background:#2b3763;color:#fff;cursor:pointer}
+button:hover{background:#3a4980}:focus-visible{outline:3px solid #ffd257;outline-offset:2px}
+#go{background:#ff6a1c;color:#1c0d02;font-size:20px;min-height:54px;padding:0 30px}#go:hover{background:#ff8440}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}label{display:inline-flex;gap:8px;align-items:center}
+#bar{width:min(420px,100%)}#bar div{height:8px;border-radius:4px;background:#ffffff33;overflow:hidden}#fill{display:block;height:100%;width:0;background:#4cc4ff}
+#err,#hint{margin:0;color:#ffd257}
+#ui{width:100%;max-width:calc((100vh - 190px)*16/9);min-width:min(100%,720px);margin:0 auto;padding:12px 16px 20px;display:grid;gap:12px}
+#seek{width:100%;height:32px;margin:0;accent-color:#ff6a1c}#tm{font-variant-numeric:tabular-nums;min-width:6.5em}
+#ch{display:flex;gap:8px;overflow-x:auto;padding:3px}#ch button{flex:none;font-weight:400}#ch [aria-current]{background:#4cc4ff;color:#06182a;font-weight:600}
+@media(max-width:600px){#stage{aspect-ratio:16/10}h1{font-size:28px}#cover{gap:8px}#go{min-height:46px;font-size:17px}}
+</style></head><body data-bytes="__BYTES__">
+<main id="stage"><div id="cover"><h1>ปกป้อง VS มิน</h1><p id="err" hidden></p>
+<div class="row" id="go0"><button id="go" type="button">เริ่มเล่น</button><label for="q">ความละเอียด<select id="q"><option value="540">540p</option><option value="720" selected>720p</option><option value="1080">1080p</option></select></label></div>
+<div id="bar" hidden><span id="msg" role="status">กำลังโหลด</span><div><span id="fill"></span></div></div></div></main>
+<section id="ui" hidden aria-label="ตัวควบคุม"><input id="seek" type="range" min="0" step="0.01" value="0" aria-label="ตำแหน่งเวลา">
+<div class="row"><button id="pp" type="button">เล่น</button><button id="bk" type="button">ถอย 1 เฟรม</button><button id="fw" type="button">เดินหน้า 1 เฟรม</button><span id="tm">0:00</span><label for="sp">ความเร็ว<select id="sp"><option value="1">ปกติ</option><option value="0.5">ช้า 2 เท่า</option><option value="0.25">ช้า 4 เท่า</option></select></label><button id="mu" type="button">ปิดเสียง</button><button id="fs" type="button">เต็มจอ</button></div>
+<div id="ch" aria-label="ช่วงของฉาก"></div><p id="hint" hidden>ภาพกระตุก? โหลดหน้าใหม่แล้วเลือก 540p</p></section>
+<audio id="au" src="mix.mp3" preload="none"></audio><script src="app.js"></script></body></html>

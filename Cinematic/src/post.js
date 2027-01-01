@@ -1,0 +1,35 @@
+// โพสต์: bloom, เบลอรัศมี, คลื่นกระแทกบิดภาพ, เส้นความเร็ว, impact frame, แถบหนัง, ตัวหนังสือ
+import * as THREE from 'three';
+import { NOISE } from './world.js';
+const QV = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
+export class Post {
+  constructor(r, w, h, samples) {
+    this.r = r; this.s = new THREE.Scene(); this.c = new THREE.Camera(); this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.q.frustumCulled = false; this.s.add(this.q); this.size(w, h, samples);
+    const M = (f, u) => new THREE.ShaderMaterial({ vertexShader: QV, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false }); const T = () => ({ value: null }), V2 = () => ({ value: new THREE.Vector2() });
+    this.mDown = M('varying vec2 u;uniform sampler2D t;uniform vec2 px;uniform float th;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(float(i&1)*2.-1.,float(i>>1)*2.-1.);vec3 q=texture2D(t,u+o*px).rgb; if(!(q.r<1e4&&q.g<1e4&&q.b<1e4)) q=vec3(4.); c+=clamp(q,0.,6.);}c*=.25;if(th>0.){float m=max(c.r,max(c.g,c.b));c*=smoothstep(th,th+.5,m);}gl_FragColor=vec4(c,1.);}', { t: T(), px: V2(), th: { value: 0 } });
+    this.mBlur = M('varying vec2 u;uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,u).rgb*.227;c+=(texture2D(t,u+d*1.385).rgb+texture2D(t,u-d*1.385).rgb)*.316;c+=(texture2D(t,u+d*3.231).rgb+texture2D(t,u-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}', { t: T(), d: V2() });
+    this.u = { t: T(), b0: T(), b1: T(), b2: T(), txt: T(), c: V2(), asp: { value: w / h }, blur: { value: 0 }, ca: { value: 0 }, flash: { value: 0 }, flashCol: { value: new THREE.Color(1, 1, 1) }, inv: { value: 0 }, lines: { value: 0 }, lineCol: { value: new THREE.Color(1, 1, 1) }, seed: { value: 0 }, bars: { value: .0 }, fade: { value: 1 }, vig: { value: .5 }, bloom: { value: .85 }, sat: { value: 1.05 }, wave: { value: new THREE.Vector4(0, 0, 0, 0) }, impC: { value: new THREE.Color(1, 1, 1) } };
+    this.mFin = M(`${NOISE}varying vec2 u;uniform sampler2D t,b0,b1,b2,txt;uniform vec2 c;uniform vec4 wave;uniform vec3 flashCol,lineCol,impC;uniform float asp,blur,ca,flash,inv,lines,seed,bars,fade,vig,bloom,sat;
+    vec3 tone(vec3 x){ float m=max(x.r,max(x.g,x.b)); float t=m<.8?m:.8+.2*(1.-exp(-(m-.8)*1.5)); vec3 y=x*(t/max(m,1e-4)); float w=dot(x,vec3(.333)); return mix(y,vec3(t),smoothstep(1.3,5.5,w)*.92); } // กดไฮไลต์โดยไม่เสียสี
+    vec3 srgb(vec3 x){ return mix(x*12.92,1.055*pow(max(x,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,x)); }
+    void main(){ vec2 p=u; 
+      if(wave.w>0.){ vec2 d=(p-wave.xy)*vec2(asp,1.); float r=length(d); float k=exp(-pow((r-wave.z)/.045,2.))*wave.w; p-=normalize(d+1e-5)/vec2(asp,1.)*k*.035; }
+      vec2 d=p-c; vec3 x=vec3(0.); 
+      if(blur>.001){ float j=h21(u*917.+seed); for(int i=0;i<10;i++){ float k=(float(i)+j)/10.; vec2 q=c+d*(1.-blur*.30*k); x+=vec3(texture2D(t,q+d*ca*.02).r,texture2D(t,q).g,texture2D(t,q-d*ca*.02).b); } x*=.1; }
+      else if(ca>.001) x=vec3(texture2D(t,p+d*ca*.02).r,texture2D(t,p).g,texture2D(t,p-d*ca*.02).b); else x=texture2D(t,p).rgb; if(!(x.r<1e4&&x.g<1e4&&x.b<1e4)) x=vec3(4.); x=max(x,0.);
+      x+=(texture2D(b0,p).rgb*.5+texture2D(b1,p).rgb*.45+texture2D(b2,p).rgb*.32)*bloom;
+      vec2 v=u-.5; x*=1.-vig*smoothstep(.25,.85,length(v*vec2(1.,.9)));
+      if(lines>.001){ vec2 e=(u-c)*vec2(asp,1.); float g=atan(e.y,e.x), r=length(e); float n=n3(vec3(cos(g)*46.,sin(g)*46.,seed*5.)); float w=n3(vec3(cos(g)*19.,sin(g)*19.,seed*5.+40.)); float l=smoothstep(.60,.80,n)*smoothstep(.34+.34*w,.92,r); x=mix(x,lineCol,l*lines); }
+      x=tone(x); float lu=dot(x,vec3(.3,.59,.11)); x=mix(vec3(lu),x,sat); x=x*(1.+flash*1.2)+flashCol*flash*flash*1.15; x=srgb(clamp(x,0.,1.));
+      if(inv>.5){ float l=dot(x,vec3(.35,.5,.15)); float e=0.; vec2 o=vec2(.0016,.0016*asp); float a=dot(texture2D(t,p+vec2(o.x,0.)).rgb-texture2D(t,p-vec2(o.x,0.)).rgb,vec3(.4)),b=dot(texture2D(t,p+vec2(0.,o.y)).rgb-texture2D(t,p-vec2(0.,o.y)).rgb,vec3(.4)); e=smoothstep(.10,.3,abs(a)+abs(b)); vec2 q=(u-c)*vec2(asp,1.); float g=atan(q.y,q.x),r=length(q); float n=n3(vec3(cos(g)*9.,sin(g)*9.,seed*3.)); float burst=step(r,.12+.9*pow(n,2.2)); float k=step(.42,l); k=mix(k,1.-k,burst); k=abs(k-e*.9); if(inv>1.5) k=1.-k; x=mix(vec3(.02,.02,.05),impC,k); }
+      x+=(h21(u*1291.+seed*3.1)-.5)*.018; x*=fade;
+      vec4 tx=texture2D(txt,u); x=x*(1.-tx.a)+tx.rgb; if(abs(u.y-.5)>.5-bars) x=tx.rgb*tx.a; gl_FragColor=vec4(x,1.); }`, this.u);
+    this.cv = document.createElement('canvas'); this.cv.width = 1920; this.cv.height = 1080; this.g = this.cv.getContext('2d'); this.tx = new THREE.CanvasTexture(this.cv); this.tx.premultiplyAlpha = true; this.tx.generateMipmaps = false; this.tx.minFilter = THREE.LinearFilter; this.u.txt.value = this.tx; this.last = null;
+  }
+  size(w, h, samples) { const o = { type: THREE.HalfFloatType, stencilBuffer: false, depthBuffer: false }; this.rt?.dispose(); this.b?.flat().forEach(x => x.dispose()); this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: true, stencilBuffer: true, samples }); this.b = [4, 8, 24].map(k => [0, 1].map(() => new THREE.WebGLRenderTarget(Math.ceil(w / k), Math.ceil(h / k), o))); if (this.u) this.u.asp.value = w / h; }
+  pass(m, rt) { this.q.material = m; this.r.setRenderTarget(rt); this.r.render(this.s, this.c); }
+  // ข้อความ: [{txt, x, y, size, weight, col, a, sp, align, glow}]
+  text(items) { const key = JSON.stringify(items); if (key === this.last) return; this.last = key; const g = this.g; g.clearRect(0, 0, 1920, 1080); for (const i of items) { g.save(); g.globalAlpha = Math.max(0, Math.min(1, i.a ?? 1)); g.font = `${i.weight || 600} ${i.size}px Kanit, sans-serif`; g.textAlign = i.align || 'center'; g.textBaseline = 'middle'; g.letterSpacing = (i.sp || 0) + 'px'; if (i.skew) g.transform(1, 0, -i.skew, 1, i.skew * i.y, 0); if (i.glow) { g.shadowColor = i.glow; g.shadowBlur = 40; } if (i.line) { g.lineWidth = i.line; g.strokeStyle = i.lineCol || 'rgba(8,10,24,.85)'; g.lineJoin = 'round'; g.strokeText(i.txt, i.x, i.y); } g.fillStyle = i.col || '#fff'; if (i.rect) g.fillRect(...i.rect); else g.fillText(i.txt, i.x, i.y); g.restore(); } this.tx.needsUpdate = true; }
+  render(scene, cam) { const r = this.r; r.setRenderTarget(this.rt); r.clear(); r.render(scene, cam); let src = this.rt.texture; const [A, B, C] = this.b; const dn = (t, x, rt, th) => { this.mDown.uniforms.t.value = t; this.mDown.uniforms.px.value.set(.5 / x.width, .5 / x.height); this.mDown.uniforms.th.value = th; this.pass(this.mDown, rt); }; const bl = (p, k) => { this.mBlur.uniforms.t.value = p[0].texture; this.mBlur.uniforms.d.value.set(k / p[0].width, 0); this.pass(this.mBlur, p[1]); this.mBlur.uniforms.t.value = p[1].texture; this.mBlur.uniforms.d.value.set(0, k / p[0].height); this.pass(this.mBlur, p[0]); };
+    dn(src, A[0], A[0], 1.02); bl(A, 1); dn(A[0].texture, B[0], B[0], 0); bl(B, 1.3); dn(B[0].texture, C[0], C[0], 0); bl(C, 1.6); bl(C, 1.6); this.u.t.value = src; this.u.b0.value = A[0].texture; this.u.b1.value = B[0].texture; this.u.b2.value = C[0].texture; this.pass(this.mFin, null); }
+}
