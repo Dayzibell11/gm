@@ -1,6 +1,7 @@
 """python3 view.py out.jpg take t0 t1 n [cols] [side|front|top|P|M]  แผ่นภาพทั้งเทค"""
 import subprocess, sys
 from takes import *
+from takes_g import *
 out, tk, t0, t1, n = sys.argv[1:6]; cols = int(sys.argv[6]) if len(sys.argv) > 6 else 8; v = sys.argv[7] if len(sys.argv) > 7 else "side"; T = build(tk); tiles = []
 for x in np.linspace(float(t0), float(t1), int(n)):
     f = min(int(round(x * 60)), len(T.t) - 1); who = []; c = []

@@ -47,13 +47,13 @@ void main(){ vC=color2; vG=glow; mat4 m=modelMatrix;
  m=m*instanceMatrix;
 #endif
  vec4 w=m*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(m)*normal); gl_Position=projectionMatrix*viewMatrix*w; }`;
-const ENVF = /* glsl */`varying vec3 vC,vN,vW; varying float vG; uniform vec3 uSun,uLit,uDark,uFog; uniform float uFogD,uGlowE,uFlash; uniform vec3 uFlashCol,uFlashPos;
+const ENVF = /* glsl */`varying vec3 vC,vN,vW; varying float vG; uniform vec3 uSun,uLit,uDark,uFog; uniform float uFogD,uGlowE,uFlash,uGen; uniform vec3 uFlashCol,uFlashPos;
 void main(){ float l=dot(normalize(vN),uSun); float k=smoothstep(-.05,.10,l); vec3 c=vC*mix(uDark*.72,uLit*(.80+.20*clamp(l,0.,1.)),k); c*=.86+.14*smoothstep(-1.,1.,vN.y); c=mix(c,vC*2.3*uGlowE,step(.5,vG));
- float d=distance(vW,uFlashPos); c+=vC*uFlashCol*uFlash/(1.+d*d*.05); float f=1.-exp(-max(distance(vW,cameraPosition)-18.,0.)*uFogD); c=mix(c,uFog,f); gl_FragColor=vec4(c,1.); }`;
+ float d=distance(vW,uFlashPos); c+=vC*uFlashCol*uFlash/(1.+d*d*.05); float f=1.-exp(-max(distance(vW,cameraPosition)-18.,0.)*uFogD); c=mix(c,uFog,f); if(uGen>.5) c=vC*(l>.05?1.:.62); gl_FragColor=vec4(c,1.); }`;
 
 export class World {
   constructor(r, scene, env, low) {
-    this.r = r; this.scene = scene; this.u = { uSun: shared.uSun, uLit: { value: new THREE.Color() }, uDark: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uFogD: { value: .004 }, uGlowE: { value: 1 }, uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color() }, uFlashPos: { value: new THREE.Vector3() } };
+    this.r = r; this.scene = scene; this.u = { uGen: shared.uGen, uSun: shared.uSun, uLit: { value: new THREE.Color() }, uDark: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uFogD: { value: .004 }, uGlowE: { value: 1 }, uFlash: { value: 0 }, uFlashCol: { value: new THREE.Color() }, uFlashPos: { value: new THREE.Vector3() } };
     const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qs = new THREE.Scene(), qc = new THREE.Camera(); qs.add(q);
     const bake = (fs, mode, w, h, t = THREE.HalfFloatType) => { const rt = new THREE.WebGLRenderTarget(w, h, { type: t, wrapS: THREE.RepeatWrapping, minFilter: THREE.LinearFilter, depthBuffer: false }); q.material = new THREE.ShaderMaterial({ vertexShader: QV, fragmentShader: fs, uniforms: { mode: { value: mode } } }); r.setRenderTarget(rt); r.render(qs, qc); r.setRenderTarget(null); q.material.dispose(); return rt.texture; };
     const W = low ? 2048 : 4096; this.skies = [0, 1, 2, 3, 4].map(m => bake(SKY, m, W, W / 2)); this.tEarth = bake(PLANET, 0, 2048, 1024); this.tMoon = bake(PLANET, 1, 2048, 1024);

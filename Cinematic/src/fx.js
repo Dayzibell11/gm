@@ -16,6 +16,15 @@ void main(){ float t=p.x, a=0., r=length(u); vec3 col=c.rgb;
  else if(t<6.5){ float R=length(u-vec2(-.55,0.)); float o=smoothstep(1.02,.94,R)*smoothstep(.60+.35*abs(u.y),.97,R); a=o*smoothstep(1.,.75,abs(u.y))*step(-.5,u.x); col=mix(c.rgb,vec3(1.),pow(o,3.)*.7); } // 6 ใบมีดลม
  else if(t<7.5){ float g=atan(u.y,u.x); float s=.5+.5*cos(2.*g+p.w*5.*log(r+.05)-p.y*9.); float n=fbm(vec3(u*4.,p.z)); a=(exp(-r*3.)*(.3+1.3*pow(s,2.5))*(.5+n)+exp(-r*r*50.)*1.8)*smoothstep(1.,.7,r); col=mix(c.rgb,vec3(1.,.95,.9),exp(-r*5.)); } // 7 กาแล็กซี
  else if(t<8.5){ float n=fbm(vec3(u*3.+p.y*2.,p.y*3.)); float l=sqrt(max(1.-r*r,0.)); a=smoothstep(1.,.93,r); col=mix(c.rgb*.55,vec3(1.,.62,.16)*1.7,smoothstep(.30,.72,n)); col=mix(col,c.rgb*1.5,pow(1.-l,2.)*.8); col+=vec3(1.,.9,.6)*smoothstep(.62,.8,n)*1.2; } // 8 ดวงอาทิตย์
+ else if(t>9.5){ float g=atan(u.y,u.x); // 10+ รูปทรงสีแบนสำหรับภาพคีย์
+   if(t<10.5){ float k=p.w; float f=fract(g/6.28318*k+p.z), i=floor(g/6.28318*k+p.z); float L=.45+.55*h21(vec2(mod(i,k),p.z*7.+1.)); float e=mix(.30,L,1.-abs(f-.5)*2.); a=step(r,e); col=mix(c.rgb,mix(c.rgb,vec3(1.,.85,.30),.8),step(r,e*.55)); } // ดาวระเบิดขอบแหลม
+   else if(t<11.5){ float k=7.; float b=abs(sin(g*k*.5+p.z*5.)); float e=.66+.20*b+.14*(n3(vec3(u*1.7,p.z*9.))-.5)*2.; a=step(r,e); float q=length(u-vec2(-.18,.22)); col=mix(c.rgb*.62,c.rgb,step(q,e*.80)); } // ก้อนควัน/พุ่มไม้ขอบหยัก
+   else if(t<12.5){ float w=pow(max(1.-u.x*u.x,0.),.8)*(.45+.35*u.x); float yy=u.y+.25*(1.-u.x*u.x)-.15; float n=n3(vec3(u.x*1.5,yy*9.+p.z*3.,p.z)); a=step(abs(yy),w)*step(mix(.62,.0,smoothstep(-.9,.35,u.x)),n); } // เส้นปาด
+   else if(t<13.5){ a=step(r,1.); } // วงกลมทึบ
+   else if(t<14.5){ a=step(r,1.)*step(1.-p.w,r); } // วงแหวนบาง
+   else if(t<15.5){ float R=length(u-vec2(-.35,0.)),R2=length(u-vec2(-.72,0.)); a=step(R,1.)*step(1.04,R2)*step(abs(u.y),.95); } // เสี้ยวพระจันทร์ (smear)
+   else { float n=n3(vec3(u.x*2.5+p.z*9.,u.y*1.2,p.z)); a=step(abs(u.y),.25+.55*n)*step(abs(u.x),1.); } // แผ่นแปรง
+ }
  else { float g=atan(u.y,u.x); float n=n3(vec3(g*7.,p.z*3.,p.y*8.)); a=smoothstep(.0,1.,(r-p.w))*smoothstep(.55,.9,n)*step(r,1.); }
  a=clamp(a*c.a,0.,1.); if(!(a>.004)) discard; gl_FragColor=vec4(clamp(col,0.,12.),a); }`;
 class Batch {

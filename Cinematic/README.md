@@ -28,6 +28,17 @@ ffmpeg -framerate 24 -i frames/%05d.jpg -i mix.wav -c:v libx264 -crf 18 -pix_fmt
 tools/web.sh mix.wav frames/02415.jpg          # หน้าเล่นเรียลไทม์ → dist/
 ```
 
+## คัตสไตล์คีย์แอนิเมชั่น (27 วิ)
+
+คิวอยู่ใน `tools/takes_g.py` กล้อง ฉาก และจังหวะอยู่ใน `src/genga.js` (ภาพเดินบน 2s/3s, `snap` = ง้างยาว ออกหมัดไว ค้างตอนโดน)
+
+```bash
+python3 tools/bake.py genga
+export GENGA=1
+TOTAL=649 tools/film.sh frames_g 24 3
+node tools/render.mjs info ginfo.json && python3 tools/mix_g.py ginfo.json music gmix.wav
+```
+
 ## แก้ตรงไหน
 
 - ท่าและจังหวะปะทะ: `tools/takes.py`

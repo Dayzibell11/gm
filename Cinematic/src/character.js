@@ -6,7 +6,7 @@ import { Face } from './face.js';
 const lin = h => new THREE.Color(h);
 export const shared = { // uniform ที่ใช้ร่วมกันทุกวัสดุตัวละคร
   uSun: { value: new THREE.Vector3(.5, .7, .5).normalize() }, uLit: { value: new THREE.Color(1, 1, 1) }, uDark: { value: new THREE.Color(1, 1, 1) },
-  uRim: { value: new THREE.Color(.2, .25, .35) }, uRimDir: { value: new THREE.Vector3(-.6, .3, -.6).normalize() }, uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1920, 1080) },
+  uRim: { value: new THREE.Color(.2, .25, .35) }, uRimDir: { value: new THREE.Vector3(-.6, .3, -.6).normalize() }, uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1920, 1080) }, uGen: { value: 0 }, // 1 = โหมดภาพคีย์ (genga): กระดาษขาว เงาฟ้า เส้นไกด์แดง
 };
 
 const vert = ink => /* glsl */`
@@ -44,7 +44,7 @@ void main(){
 const frag = /* glsl */`
 #include <common>
 varying vec3 vB, vS, vN, vW; varying vec2 vUv2; varying float vH;
-uniform vec3 uSun,uLit,uDark,uRim,uRimDir,uAura,uGlowCol,uHitCol; uniform float uAuraK,uHit,uGlowK,uTime,uCosmic; uniform sampler2D map; uniform float uMap,uGlow,uRimK,uFace; uniform vec3 uHeadF;
+uniform vec3 uSun,uLit,uDark,uRim,uRimDir,uAura,uGlowCol,uHitCol; uniform float uAuraK,uHit,uGlowK,uTime,uCosmic; uniform sampler2D map; uniform float uMap,uGlow,uRimK,uFace,uGen,uGenA; uniform vec3 uHeadF;
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 void main(){
   vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N;
@@ -63,18 +63,22 @@ void main(){
     c+=uCosmic*(uAura*st*2.2*(1.-l*.6)+uAura*a*1.3);
   }
   if(uGlow>.5) c=uGlowCol*uGlowK*mix(vec3(1.),vB,.35);
+  if(uGen>.5&&uGlow<.5){ // โหมดภาพคีย์ : สีจริงของตัวละคร แต่แบนสองโทน ตัดขอบเงาคม
+    float q=dot(Nl,uSun)+(uFace>.5?.12:-.06), L=dot(b,vec3(.3,.59,.11)); float sh=step(q,0.); vec3 f=mix(b,b*mix(vec3(.52,.56,.74),vec3(.62,.60,.78),smoothstep(.1,.6,L)),sh);
+    f=mix(f,uGenA>.5?vec3(1.,.74,.40):vec3(.55,.86,1.),step(.74,fr)*step(.30,dot(N,uRimDir))*step(0.,q)*.75); c=mix(f,uHitCol,uHit);
+  }
   c=mix(c,uHitCol,uHit);
-  gl_FragColor=vec4(c,1.);
+  gl_FragColor=vec4(c,uGen>.5?.5:1.);
   #include <colorspace_fragment>
 }`;
-const inkFrag = `varying vec3 vB;uniform vec3 uInkCol;uniform float uHit;uniform vec3 uHitCol;void main(){gl_FragColor=vec4(mix(uInkCol,vec3(0.),uHit),1.);\n#include <colorspace_fragment>\n}`;
+const inkFrag = `varying vec3 vB;uniform vec3 uInkCol;uniform float uHit,uGen;uniform vec3 uHitCol;void main(){gl_FragColor=vec4(mix(mix(uInkCol,vec3(.02,.022,.06),uGen),vec3(0.),uHit),1.);\n#include <colorspace_fragment>\n}`;
 
 export class Character {
   constructor(name, gltf, tint) {
     this.name = name; this.root = gltf.scene; this.tint = tint; this.bones = {}; this.group = new THREE.Group();
     this.u = {
       uLag: { value: new THREE.Vector3() }, uFlow: { value: 0 }, uInk: { value: 1 }, uAura: { value: new THREE.Color(tint.aura) }, uAuraK: { value: 0 }, uHit: { value: 0 }, uHitCol: { value: new THREE.Color(1, 1, 1) },
-      uGlowCol: { value: new THREE.Color(tint.band) }, uGlowK: { value: 1.6 }, uCosmic: { value: 0 }, uRimK: { value: 1 }, uInkCol: { value: lin('#1a1416') }, uPull: { value: 0 }, uHeadF: { value: new THREE.Vector3(0, 0, 1) },
+      uGlowCol: { value: new THREE.Color(tint.band) }, uGlowK: { value: 1.6 }, uCosmic: { value: 0 }, uRimK: { value: 1 }, uInkCol: { value: lin('#1a1416') }, uPull: { value: 0 }, uGenA: { value: name === 'Pokpong' ? 1 : 0 }, uHeadF: { value: new THREE.Vector3(0, 0, 1) },
     };
     this.root.updateMatrixWorld(true);
     let skel, first; const B = {}; const parts = { body: [], head: [], br: {} };

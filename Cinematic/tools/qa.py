@@ -1,7 +1,7 @@
 """ตรวจข้อต่อกระตุกใน motion.bin : python3 tools/qa.py"""
-import json, os
+import json, os, sys
 import numpy as np
-A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets"); m = json.load(open(A + "/motion.json")); b = open(A + "/motion.bin", "rb").read(); N = len(m["main"]); tot = 0
+A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets"); SET = sys.argv[1] if len(sys.argv) > 1 else "motion"; m = json.load(open(f"{A}/{SET}.json")); b = open(f"{A}/{SET}.bin", "rb").read(); N = len(m["main"]); tot = 0
 for k, T in m["takes"].items():
     for w, d in T["tr"].items():
         o, n = d["main"]; q = np.frombuffer(b, "<i2", n, o).reshape(-1, N, 4) / 32767.; q = q / np.linalg.norm(q, axis=2, keepdims=True); a = 2 * np.degrees(np.arccos(np.abs((q[1:] * q[:-1]).sum(2)).clip(0, 1)))

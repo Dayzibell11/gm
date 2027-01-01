@@ -169,7 +169,7 @@ class Track:
         # สปริงแรงกระแทก
         if s.hits: Q, H = s.react(Q, H)
         # สายตา
-        tgt = s.lookat(t) if callable(s.lookat) else (s.opp.head() if s.opp else None); lw = keys(t, s.looks)
+        tgt = s.lookat(t) if callable(s.lookat) else (s.opp.head() if s.opp and s.opp.segs else None); lw = keys(t, s.looks)
         if tgt is not None and lw.max() > 0:
             for b, k in (("Chest", .18), ("Neck", .42), ("Head", 1.)):
                 wq, wp = SK.fk(Q, H); hd = I["Head"]; f = qrot(qmul(wq[:, hd], qinv(SK.bq[hd])), np.array([0, 0, 1.])); d = tgt - wp[:, hd] - [0, .08, 0]; v = qlog(qbetween(f, d)); a = np.linalg.norm(v, axis=1, keepdims=True); v = v / np.maximum(a, 1e-6) * np.minimum(a, 1.15) * np.clip((2.6 - a) / .6, 0, 1)
