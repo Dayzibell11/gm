@@ -52,7 +52,10 @@ void main(){
   vec3 b=vB,s=vS;
   if(uMap>.5){ vec3 t=texture2D(map,vUv2).rgb; s=t*(vS/max(vB,vec3(.004))); b=t; }
   vec3 Nl=uFace>.5?normalize(mix(N,uHeadF,.78)):N; float l=smoothstep(-.02,.06,dot(Nl,uSun)+(uFace>.5?.24:0.)); // หน้าใช้แสงเรียบตามทิศศีรษะ ไม่เป็นปื้น
-  vec3 c=mix(s*uDark,b*uLit,l);
+  // ผิวทั้งตัวใช้แค่สองสี (สว่าง/เงา) เงาที่วาดไว้ในเท็กซ์เจอร์นับเป็นเงาสีเดียวกัน หน้า คอ หู แขน จึงตรงกันเสมอ
+  float skin=step(vB.b*1.5,vB.r)*step(.45,vB.r); vec3 dk=vB-vS; float pk=skin*(dot(dk,dk)<1e-4?1.:clamp(1.-dot(b-vS,dk)/max(dot(dk,dk),1e-5),0.,1.)); if(skin>.5){ vec3 S2=mix(vS,max(vB,vS),.34)*(dot(dk,dk)<1e-4?1.17:1.); float nr=1.-smoothstep(.02,.14,length(b-vS)); s=mix(max(b*(S2/max(vB,vec3(.004))),min(b,S2)),S2,nr); b=mix(b,S2,nr); }
+  vec3 skD=mix(uDark,vec3(dot(uDark,vec3(.3333))),.55); vec3 dT=skin>.5?skD:uDark;
+  vec3 c=mix(s*dT,b*mix(uLit,dT,pk),l);
   float fr=1.-max(dot(N,V),0.);
   float r=smoothstep(.62,.72,fr)*smoothstep(-.1,.35,dot(N,uRimDir))*uRimK;
   c+=uRim*r;
@@ -64,8 +67,8 @@ void main(){
   }
   if(uGlow>.5) c=uGlowCol*uGlowK*mix(vec3(1.),vB,.35);
   if(uGen>.5&&uGlow<.5){ // โหมดภาพคีย์ : สีจริงของตัวละคร แต่แบนสองโทน ตัดขอบเงาคม
-    float q=dot(Nl,uSun)+(uFace>.5?.12:-.06), L=dot(b,vec3(.3,.59,.11)); float sh=step(q,0.); vec3 f=mix(b,b*mix(vec3(.52,.56,.74),vec3(.62,.60,.78),smoothstep(.1,.6,L)),sh);
-    f*=mix(uLit,uDark,sh); f=mix(f,uRim*(uGenA>.5?vec3(1.,.74,.40):vec3(.55,.86,1.)),step(.74,fr)*step(.30,dot(N,uRimDir))*step(0.,q)*.75); c=mix(f,uHitCol,uHit);
+    float q=dot(Nl,uSun)+(uFace>.5?.72:-.06), L=dot(b,vec3(.3,.59,.11)); float sh=step(q,0.); vec3 f=mix(b,b*mix(vec3(.52,.56,.74),vec3(.62,.60,.78),smoothstep(.1,.6,L)),sh); if(skin>.5) f=mix(b,s,sh);
+    f*=mix(uLit,dT,max(sh,pk)); f=mix(f,uRim*(uGenA>.5?vec3(1.,.74,.40):vec3(.55,.86,1.)),step(.74,fr)*step(.30,dot(N,uRimDir))*step(0.,q)*.75*(skin>.5&&uFace>.5?0.:1.)); c=mix(f,uHitCol,uHit);
   }
   c=mix(c,uHitCol,uHit);
   gl_FragColor=vec4(c,uGen>.5?.5:1.);
@@ -121,7 +124,7 @@ export class Character {
   add(nm, geo, o) {
     let map = o.map || null;
     if (nm === 'Head') { this.face = new Face(this.name, map.image, this.tint); map = this.face.tex; }
-    const U = { ...shared, ...this.u, map: { value: map }, uMap: { value: map ? 1 : 0 }, uGlow: { value: o.glow ? 1 : 0 }, uFace: { value: nm === 'Head' ? 1 : 0 } };
+    const U = { ...shared, ...this.u, map: { value: map }, uMap: { value: map ? 1 : 0 }, uGlow: { value: o.glow ? 1 : 0 }, uFace: { value: /^(Head|Neck|Ear)/.test(nm) ? 1 : 0 } };
     const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: vert(false), fragmentShader: frag, side: THREE.DoubleSide });
     const mk = (mt) => { const s = new THREE.SkinnedMesh(geo, mt); s.bind(this.skel, this.bind); s.frustumCulled = false; this.group.add(s); return s; };
     const s = mk(mat); s.name = nm; s.castShadow = true; const out = [s];
