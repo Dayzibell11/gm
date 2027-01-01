@@ -95,6 +95,8 @@ import ava_setup; ava_setup.run(force=True)
 | ความมีชีวิต | ชาวเมือง 317 คนตามจุดต่าง ๆ และอีก 55 คนเดินไปมา พร้อมสัตว์ เรือ นกนางนวล กังหัน และควันไฟ |
 | ย่าน | ตลาดและเมืองเก่า ท่าเรือ เนินปราสาท ผาจอมเวทกับเกาะลอย ป่าเอลฟ์ ทะเลทราย หมู่บ้านหิมะ ไร่นา |
 
+เปิดดูหรือแก้ทั้งเมืองใน Blender 5.3 ได้ที่ `SourceArt/FantasyCity/city.blend`
+
 ในบ้านมีห้อง บันได และเฟอร์นิเจอร์จริง หอคอยขึ้นบันไดเวียนได้ถึงยอด
 
 ### ใส่ใน Unreal
@@ -115,7 +117,7 @@ import fantasy_city_setup as fc; fc.run()
 pip install bpy numpy scipy pillow
 python3 Tools/fantasy_city/build.py textures      # texture
 python3 Tools/fantasy_city/build.py export        # FBX + ผังเมือง
-python3 Tools/fantasy_city/build.py blend city.blend   # ประกอบทั้งเมืองไว้เปิดใน Blender
+python3 Tools/fantasy_city/build.py blend SourceArt/FantasyCity/city.blend   # ไฟล์ Blender ทั้งเมือง
 python3 Tools/fantasy_city/check_enter.py         # ตรวจว่าเดินเข้าทุกอาคารและขึ้นทุกชั้นได้
 python3 Tools/fantasy_city/web_export.py OUT      # ข้อมูลสำหรับหน้าเดินชมในเบราว์เซอร์ (Tools/fantasy_city/web)
 ```
